@@ -1,0 +1,7 @@
+strands-agents>=0.1.0
+bedrock-agentcore
+bedrock-agentcore-starter-toolkit
+boto3
+starlette
+sqlalchemy>=2.0
+psycopg2-binary

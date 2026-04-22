@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgentCore Multi-Agent Workshop</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body class="bg-gray-50 text-gray-900 min-h-screen">
+
+<!-- Header -->
+<header class="bg-gradient-to-r from-blue-700 to-indigo-800 text-white">
+<div class="max-w-6xl mx-auto px-6 py-12">
+  <div class="flex items-center gap-4 mb-4">
+    <div class="w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur"><i data-lucide="bot" class="w-8 h-8"></i></div>
+    <div>
+      <h1 class="text-3xl font-bold">AgentCore Multi-Agent Workshop</h1>
+      <p class="text-blue-200 text-sm">Amazon Bedrock AgentCore + MCP Gateway + Claude Sonnet 4.6</p>
+    </div>
+  </div>
+  <div class="flex gap-2 mt-4">
+    <button onclick="setLang('en')" id="btn-en" class="px-3 py-1 text-xs rounded-full bg-white/20 font-medium">English</button>
+    <button onclick="setLang('ko')" id="btn-ko" class="px-3 py-1 text-xs rounded-full font-medium text-blue-200 hover:bg-white/10">한국어</button>
+  </div>
+</div>
+</header>
+
+<main class="max-w-6xl mx-auto px-6 py-10">
+
+<!-- Persona Cards -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+  <a href="architecture.html" class="bg-white rounded-2xl border p-6 hover:shadow-lg transition group">
+    <div class="flex items-center gap-3 mb-3">
+      <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center"><i data-lucide="layout-dashboard" class="w-5 h-5 text-blue-600"></i></div>
+      <div>
+        <h3 class="font-bold group-hover:text-blue-600" data-lang="en">Understand</h3>
+        <h3 class="font-bold group-hover:text-blue-600" data-lang="ko">이해하기</h3>
+        <p class="text-[10px] text-slate-400">~10 min</p>
+      </div>
+    </div>
+    <p class="text-sm text-slate-600" data-lang="en">Architecture diagrams, component overview, authentication flows, and data flow through the entire system.</p>
+    <p class="text-sm text-slate-600" data-lang="ko">아키텍처 다이어그램, 컴포넌트 개요, 인증 흐름, 전체 시스템의 데이터 흐름을 학습합니다.</p>
+  </a>
+
+  <a href="deploy.html" class="bg-white rounded-2xl border-2 border-blue-200 p-6 hover:shadow-lg transition group bg-blue-50/30">
+    <div class="flex items-center gap-3 mb-3">
+      <div class="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center"><i data-lucide="rocket" class="w-5 h-5 text-orange-600"></i></div>
+      <div>
+        <h3 class="font-bold group-hover:text-blue-600" data-lang="en">Deploy Now</h3>
+        <h3 class="font-bold group-hover:text-blue-600" data-lang="ko">지금 배포</h3>
+        <p class="text-[10px] text-slate-400">~25 min</p>
+      </div>
+    </div>
+    <p class="text-sm text-slate-600" data-lang="en">One command deploys everything. Includes environment setup (Windows/Mac/Linux), feature flags, and verification checklist.</p>
+    <p class="text-sm text-slate-600" data-lang="ko">하나의 명령으로 전체 배포. 환경 구성(Windows/Mac/Linux), 피처 플래그, 검증 체크리스트를 포함합니다.</p>
+  </a>
+
+  <a href="customize.html" class="bg-white rounded-2xl border p-6 hover:shadow-lg transition group">
+    <div class="flex items-center gap-3 mb-3">
+      <div class="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center"><i data-lucide="puzzle" class="w-5 h-5 text-purple-600"></i></div>
+      <div>
+        <h3 class="font-bold group-hover:text-blue-600" data-lang="en">Customize</h3>
+        <h3 class="font-bold group-hover:text-blue-600" data-lang="ko">커스터마이징</h3>
+        <p class="text-[10px] text-slate-400">~15 min</p>
+      </div>
+    </div>
+    <p class="text-sm text-slate-600" data-lang="en">Add your own Agent or MCP Server. Decision guide, step-by-step instructions, naming conventions, and complete sample code.</p>
+    <p class="text-sm text-slate-600" data-lang="ko">자신만의 Agent 또는 MCP 서버를 추가합니다. 결정 가이드, 단계별 안내, 네이밍 규칙, 완전한 샘플 코드를 제공합니다.</p>
+  </a>
+</div>
+
+<!-- What is this system -->
+<div class="bg-white rounded-2xl border p-8 mb-8">
+  <h2 class="text-xl font-bold mb-4" data-lang="en">What does this system do?</h2>
+  <h2 class="text-xl font-bold mb-4" data-lang="ko">이 시스템은 무엇을 하나요?</h2>
+
+  <div class="text-sm text-slate-600 space-y-3">
+    <p data-lang="en">This workshop builds a <strong>multi-agent AI orchestration system</strong>. A central Orchestrator Agent (powered by Claude Sonnet 4.6) understands user questions in natural language and delegates work to specialized services:</p>
+    <p data-lang="ko">이 워크숍은 <strong>멀티 에이전트 AI 오케스트레이션 시스템</strong>을 구축합니다. 중앙 오케스트레이터 에이전트(Claude Sonnet 4.6 기반)가 자연어로 사용자 질문을 이해하고 전문 서비스에 작업을 위임합니다:</p>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
+      <div class="flex items-start gap-3 bg-slate-50 rounded-lg p-3"><i data-lucide="clipboard-list" class="w-5 h-5 text-indigo-500 mt-0.5 shrink-0"></i><div><p class="font-medium text-xs">Jira</p><p class="text-[11px] text-slate-500" data-lang="en">Project management, issues, sprint tracking</p><p class="text-[11px] text-slate-500" data-lang="ko">프로젝트 관리, 이슈, 스프린트 추적</p></div></div>
+      <div class="flex items-start gap-3 bg-slate-50 rounded-lg p-3"><i data-lucide="github" class="w-5 h-5 text-slate-700 mt-0.5 shrink-0"></i><div><p class="font-medium text-xs">GitHub</p><p class="text-[11px] text-slate-500" data-lang="en">Repository analysis, commits, pull requests</p><p class="text-[11px] text-slate-500" data-lang="ko">레포지토리 분석, 커밋, Pull Request</p></div></div>
+      <div class="flex items-start gap-3 bg-slate-50 rounded-lg p-3"><i data-lucide="database" class="w-5 h-5 text-amber-500 mt-0.5 shrink-0"></i><div><p class="font-medium text-xs">Text2SQL</p><p class="text-[11px] text-slate-500" data-lang="en">Natural language → SQL → data results (Athena)</p><p class="text-[11px] text-slate-500" data-lang="ko">자연어 → SQL → 데이터 결과 (Athena)</p></div></div>
+      <div class="flex items-start gap-3 bg-slate-50 rounded-lg p-3"><i data-lucide="search" class="w-5 h-5 text-teal-500 mt-0.5 shrink-0"></i><div><p class="font-medium text-xs" data-lang="en">Document Search (RAG)</p><p class="font-medium text-xs" data-lang="ko">문서 검색 (RAG)</p><p class="text-[11px] text-slate-500" data-lang="en">Upload documents → vector search over them</p><p class="text-[11px] text-slate-500" data-lang="ko">문서 업로드 → 벡터 검색</p></div></div>
+      <div class="flex items-start gap-3 bg-slate-50 rounded-lg p-3"><i data-lucide="book-open" class="w-5 h-5 text-purple-500 mt-0.5 shrink-0"></i><div><p class="font-medium text-xs" data-lang="en">Knowledge Base</p><p class="font-medium text-xs" data-lang="ko">지식 베이스</p><p class="text-[11px] text-slate-500" data-lang="en">General Q&A from web-crawled content</p><p class="text-[11px] text-slate-500" data-lang="ko">웹 크롤링 콘텐츠에서 일반 Q&A</p></div></div>
+    </div>
+
+    <p class="mt-4" data-lang="en">Users interact through a <strong>web chat interface</strong> with real-time streaming responses, document upload with drag-and-drop, and a visual agent flow panel showing which tools are being called.</p>
+    <p class="mt-4" data-lang="ko">사용자는 실시간 스트리밍 응답, 드래그앤드롭 문서 업로드, 호출되는 도구를 보여주는 에이전트 흐름 패널이 있는 <strong>웹 채팅 인터페이스</strong>를 통해 상호작용합니다.</p>
+  </div>
+</div>
+
+<!-- Quick links -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+  <a href="prerequisites.html" class="bg-white rounded-lg border p-4 text-center hover:shadow-md transition">
+    <i data-lucide="settings" class="w-6 h-6 mx-auto text-green-500 mb-2"></i>
+    <p class="text-xs font-medium" data-lang="en">Prerequisites</p>
+    <p class="text-xs font-medium" data-lang="ko">사전 준비</p>
+  </a>
+  <a href="architecture.html" class="bg-white rounded-lg border p-4 text-center hover:shadow-md transition">
+    <i data-lucide="layout-dashboard" class="w-6 h-6 mx-auto text-blue-500 mb-2"></i>
+    <p class="text-xs font-medium" data-lang="en">Architecture</p>
+    <p class="text-xs font-medium" data-lang="ko">아키텍처</p>
+  </a>
+  <a href="customize.html" class="bg-white rounded-lg border p-4 text-center hover:shadow-md transition">
+    <i data-lucide="puzzle" class="w-6 h-6 mx-auto text-purple-500 mb-2"></i>
+    <p class="text-xs font-medium" data-lang="en">Customize</p>
+    <p class="text-xs font-medium" data-lang="ko">커스터마이징</p>
+  </a>
+  <a href="troubleshooting.html" class="bg-white rounded-lg border p-4 text-center hover:shadow-md transition">
+    <i data-lucide="life-buoy" class="w-6 h-6 mx-auto text-red-500 mb-2"></i>
+    <p class="text-xs font-medium" data-lang="en">Troubleshooting</p>
+    <p class="text-xs font-medium" data-lang="ko">문제 해결</p>
+  </a>
+</div>
+
+</main>
+
+<footer class="bg-slate-800 text-slate-400 py-4 px-6 text-center text-xs mt-10">
+  AgentCore Multi-Agent Workshop &mdash; Powered by Amazon Bedrock AgentCore + MCP
+</footer>
+
+<script>
+lucide.createIcons();
+function setLang(l) {
+  document.documentElement.lang = l;
+  localStorage.setItem('guide-lang', l);
+  document.getElementById('btn-en').className = l==='en' ? 'px-3 py-1 text-xs rounded-full bg-white/20 font-medium' : 'px-3 py-1 text-xs rounded-full font-medium text-blue-200 hover:bg-white/10';
+  document.getElementById('btn-ko').className = l==='ko' ? 'px-3 py-1 text-xs rounded-full bg-white/20 font-medium' : 'px-3 py-1 text-xs rounded-full font-medium text-blue-200 hover:bg-white/10';
+}
+const savedLang = localStorage.getItem('guide-lang');
+if (savedLang) setLang(savedLang);
+</script>
+</body>
+</html>

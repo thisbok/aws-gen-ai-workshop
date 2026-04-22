@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Architecture — AgentCore Workshop</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body class="bg-gray-50 text-gray-900">
+
+<!-- Navigation -->
+<nav class="bg-white border-b sticky top-0 z-40 shadow-sm">
+<div class="max-w-6xl mx-auto px-6 flex items-center justify-between h-12">
+  <div class="flex items-center gap-4">
+    <a href="index.html" class="flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-blue-600"><i data-lucide="arrow-left" class="w-4 h-4"></i> <span data-lang="en">Home</span><span data-lang="ko">홈</span></a>
+    <span class="text-slate-300">|</span>
+    <span class="text-sm font-bold" data-lang="en">Architecture</span>
+    <span class="text-sm font-bold" data-lang="ko">아키텍처</span>
+  </div>
+  <div class="flex gap-2">
+    <button onclick="setLang('en')" id="btn-en" class="px-2 py-0.5 text-xs rounded bg-blue-100 text-blue-700 font-medium">EN</button>
+    <button onclick="setLang('ko')" id="btn-ko" class="px-2 py-0.5 text-xs rounded text-slate-500 hover:bg-slate-100 font-medium">KO</button>
+  </div>
+</div>
+</nav>
+
+<main class="max-w-6xl mx-auto px-6 py-8">
+
+<!-- Section 1: System Overview -->
+<section class="mb-12">
+  <h1 class="text-2xl font-bold mb-2" data-lang="en">System Architecture</h1>
+  <h1 class="text-2xl font-bold mb-2" data-lang="ko">시스템 아키텍처</h1>
+  <p class="text-sm text-slate-600 mb-6" data-lang="en">The system consists of an Orchestrator Agent that routes user requests to specialized services via two patterns: direct HTTP invocation (for Agents with LLM) and MCP Gateway (for tool-based services).</p>
+  <p class="text-sm text-slate-600 mb-6" data-lang="ko">시스템은 두 가지 패턴으로 사용자 요청을 전문 서비스에 라우팅하는 오케스트레이터 에이전트로 구성됩니다: 직접 HTTP 호출(LLM이 있는 Agent용)과 MCP Gateway(도구 기반 서비스용).</p>
+
+  <!-- Main Architecture Diagram (Mermaid) -->
+  <div class="mermaid">
+  graph LR
+    subgraph Browser["🖥️ Browser"]
+      UI[Chatbot UI<br/>React + Vite]
+    end
+
+    subgraph AWS["☁️ AWS Cloud"]
+      CF[CloudFront + S3]
+
+      subgraph AgentCore["Amazon Bedrock AgentCore"]
+        ORCH[🧠 Orchestrator Agent<br/>Claude Sonnet 4.6<br/>Strands Framework]
+        T2S[📊 Text2SQL Agent<br/>Claude + Athena]
+
+        subgraph Gateway["MCP Gateway<br/>(Semantic Search + SigV4)"]
+          JIRA[📋 Jira MCP]
+          GH[💻 GitHub MCP]
+          OS[🔍 OpenSearch MCP]
+        end
+      end
+
+      subgraph Storage["Data Layer"]
+        ATHENA[Amazon Athena]
+        AOSS[OpenSearch<br/>Serverless]
+        KB[Bedrock<br/>Knowledge Base]
+      end
+
+      subgraph Pipeline["Embedding Pipeline"]
+        S3D[S3 Document<br/>Bucket]
+        LAMBDA[Lambda<br/>Docker]
+        TITAN[Titan Embed V2]
+      end
+    end
+
+    UI -->|"HTTPS + JWT"| CF
+    CF -->|"Bearer Token"| ORCH
+    ORCH -->|"SigV4"| Gateway
+    ORCH -->|"Cognito M2M"| T2S
+    ORCH -->|"Bedrock API"| KB
+    T2S --> ATHENA
+    OS --> AOSS
+    S3D -->|"S3 Event"| LAMBDA
+    LAMBDA --> TITAN
+    TITAN --> AOSS
+
+    style ORCH fill:#dbeafe,stroke:#2563eb
+    style Gateway fill:#dcfce7,stroke:#16a34a
+    style T2S fill:#fef3c7,stroke:#d97706
+    style AOSS fill:#d1fae5,stroke:#059669
+  </div>
+</section>
+
+<!-- Section 2: Request Lifecycle -->
+<section class="mb-12">
+  <h2 class="text-xl font-bold mb-2" data-lang="en">Request Lifecycle — What happens when a user sends a message</h2>
+  <h2 class="text-xl font-bold mb-2" data-lang="ko">요청 수명 주기 — 사용자가 메시지를 보내면 어떤 일이 발생하는가</h2>
+  <p class="text-sm text-slate-600 mb-4" data-lang="en">This sequence diagram shows the exact flow from browser to response, including authentication at each hop.</p>
+  <p class="text-sm text-slate-600 mb-4" data-lang="ko">이 시퀀스 다이어그램은 각 단계의 인증을 포함하여 브라우저에서 응답까지의 정확한 흐름을 보여줍니다.</p>
+
+  <div class="mermaid">
+  sequenceDiagram
+    participant B as Browser
+    participant CF as CloudFront
+    participant COG as Cognito
+    participant O as Orchestrator
+    participant GW as Gateway
+    participant MCP as MCP Server<br/>(Jira/GitHub/OpenSearch)
+    participant T2S as Text2SQL Agent
+    participant BED as Bedrock LLM
+
+    B->>COG: 1. Login (username/password)
+    COG-->>B: JWT Access Token
+
+    B->>CF: 2. POST /invocations (Bearer JWT)
+    CF->>O: Forward to AgentCore Runtime
+
+    O->>O: 3. Load conversation memory (last 20 turns)
+    O->>GW: 4. Connect via SigV4 + list_tools()
+    GW-->>O: Available tools (Jira, GitHub, OpenSearch...)
+
+    O->>BED: 5. Claude reasons about user query + tools
+    BED-->>O: Tool call decision
+
+    alt Tool is MCP (Jira/GitHub/OpenSearch)
+      O->>GW: 6a. Call tool via Gateway
+      GW->>MCP: Route to target MCP server (OAuth2)
+      MCP-->>GW: Tool result
+      GW-->>O: Result
+    else Tool is Text2SQL Agent
+      O->>COG: 6b. Get M2M token (client_credentials)
+      COG-->>O: Bearer token
+      O->>T2S: HTTP POST with Bearer token
+      T2S->>BED: Generate SQL from NL
+      BED-->>T2S: SQL query
+      T2S->>T2S: Execute via Athena
+      T2S-->>O: SSE streaming response
+    end
+
+    O->>BED: 7. Synthesize final response
+    BED-->>O: Text response
+    O-->>B: 8. Stream SSE events to browser
+  </div>
+</section>
+
+<div id="auth"></div><!-- Section 3: Authentication Flows -->
+<section class="mb-12">
+  <h2 class="text-xl font-bold mb-2" data-lang="en">Authentication Patterns</h2>
+  <h2 class="text-xl font-bold mb-2" data-lang="ko">인증 패턴</h2>
+  <p class="text-sm text-slate-600 mb-4" data-lang="en">The system uses 4 different authentication mechanisms. This is the #1 source of confusion — understanding these prevents most deployment issues.</p>
+  <p class="text-sm text-slate-600 mb-4" data-lang="ko">시스템은 4가지 인증 메커니즘을 사용합니다. 이것이 혼동의 #1 원인입니다 — 이를 이해하면 대부분의 배포 문제를 예방할 수 있습니다.</p>
+
+  <div class="mermaid">
+  graph TD
+    subgraph "Auth Pattern 1: User Login"
+      B1[Browser] -->|"username + password"| CP1[Cognito User Pool]
+      CP1 -->|"JWT access_token"| B1
+      B1 -->|"Authorization: Bearer JWT"| O1[Orchestrator]
+    end
+
+    subgraph "Auth Pattern 2: Agent-to-Agent (M2M)"
+      O2[Orchestrator] -->|"client_id + client_secret"| CP2[Cognito Token Endpoint]
+      CP2 -->|"access_token"| O2
+      O2 -->|"Authorization: Bearer token"| T2S2[Text2SQL Agent]
+    end
+
+    subgraph "Auth Pattern 3: Gateway Access"
+      O3[Orchestrator] -->|"SigV4 signed request<br/>(IAM Role credentials)"| GW3[Gateway]
+    end
+
+    subgraph "Auth Pattern 4: Browser S3 Upload"
+      B4[Browser] -->|"Cognito Identity Pool"| STS4[STS AssumeRoleWithWebIdentity]
+      STS4 -->|"Temporary AWS credentials"| B4
+      B4 -->|"PutObject with temp creds"| S34[S3 Bucket]
+    end
+
+    style CP1 fill:#fef3c7,stroke:#d97706
+    style CP2 fill:#fef3c7,stroke:#d97706
+    style GW3 fill:#dcfce7,stroke:#16a34a
+    style STS4 fill:#e0e7ff,stroke:#4f46e5
+  </div>
+
+  <!-- Detailed explanation table -->
+  <div class="bg-white rounded-xl border overflow-hidden mt-6">
+    <table class="w-full text-xs">
+      <thead class="bg-slate-100">
+        <tr>
+          <th class="p-3 text-left"><span data-lang="en">Pattern</span><span data-lang="ko">패턴</span></th>
+          <th class="p-3 text-left"><span data-lang="en">Where Used</span><span data-lang="ko">사용 위치</span></th>
+          <th class="p-3 text-left"><span data-lang="en">Mechanism</span><span data-lang="ko">메커니즘</span></th>
+          <th class="p-3 text-left"><span data-lang="en">Credential Source</span><span data-lang="ko">자격증명 소스</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="border-t">
+          <td class="p-3 font-medium">User Login</td>
+          <td class="p-3">Browser → Orchestrator</td>
+          <td class="p-3">Cognito USER_PASSWORD_AUTH → JWT</td>
+          <td class="p-3 font-mono text-[10px]">orchestrator_agent/cognito/credentials</td>
+        </tr>
+        <tr class="border-t bg-slate-50">
+          <td class="p-3 font-medium">M2M (OAuth2)</td>
+          <td class="p-3">Orchestrator → Text2SQL</td>
+          <td class="p-3">client_credentials → Bearer token</td>
+          <td class="p-3 font-mono text-[10px]">text2sql_agent/cognito/credentials</td>
+        </tr>
+        <tr class="border-t">
+          <td class="p-3 font-medium">SigV4</td>
+          <td class="p-3">Orchestrator → Gateway</td>
+          <td class="p-3">IAM Role → SigV4 request signing</td>
+          <td class="p-3 font-mono text-[10px]">Runtime IAM Role (automatic)</td>
+        </tr>
+        <tr class="border-t bg-slate-50">
+          <td class="p-3 font-medium">Identity Pool</td>
+          <td class="p-3">Browser → S3 (uploads)</td>
+          <td class="p-3">Cognito federated → temp AWS creds</td>
+          <td class="p-3 font-mono text-[10px]">Identity Pool + User Pool</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Section 4: CDK Stack Dependencies -->
+<section class="mb-12">
+  <h2 class="text-xl font-bold mb-2" data-lang="en">CDK Stack Dependencies</h2>
+  <h2 class="text-xl font-bold mb-2" data-lang="ko">CDK 스택 의존성</h2>
+  <p class="text-sm text-slate-600 mb-4" data-lang="en">9 CDK stacks with explicit dependency ordering. Stacks in [brackets] are optional, controlled by feature flags.</p>
+  <p class="text-sm text-slate-600 mb-4" data-lang="ko">명시적 의존성 순서가 있는 9개 CDK 스택. [괄호] 안의 스택은 선택적이며 피처 플래그로 제어됩니다.</p>
+
+  <div class="mermaid">
+  graph TD
+    ORCH[OrchestratorAgent<br/>Cognito User Pool + Memory]
+    JIRA[JiraMcp<br/>OAuth2 + Runtime]
+    GH[GitHubMcp<br/>OAuth2 + Runtime]
+    T2S[Text2SqlAgent<br/>Glue + Athena + S3]
+    KB["[KnowledgeBase]<br/>Bedrock KB + Web Crawler"]
+    EP["[EmbeddingPipeline]<br/>S3 + OpenSearch + Lambda + Identity Pool"]
+    OSMCP["[OpenSearchMcp]<br/>MCP Runtime + AOSS Policy"]
+    GW[Gateway<br/>MCP Semantic Search]
+    UI[ChatbotUi<br/>S3 + CloudFront + config.json]
+
+    ORCH --> JIRA
+    ORCH --> GH
+    ORCH --> T2S
+    ORCH --> EP
+    ORCH --> UI
+    EP --> OSMCP
+    JIRA --> GW
+    GH --> GW
+    OSMCP --> GW
+    GW --> UI
+    EP --> UI
+
+    style ORCH fill:#dbeafe,stroke:#2563eb
+    style GW fill:#dcfce7,stroke:#16a34a
+    style EP fill:#f3e8ff,stroke:#9333ea
+    style KB fill:#f3e8ff,stroke:#9333ea
+    style OSMCP fill:#f3e8ff,stroke:#9333ea
+    style UI fill:#fef3c7,stroke:#d97706
+  </div>
+
+  <div class="bg-white rounded-lg border p-4 mt-4">
+    <h4 class="font-semibold text-xs mb-2" data-lang="en">Feature Flags (in .env)</h4>
+    <h4 class="font-semibold text-xs mb-2" data-lang="ko">피처 플래그 (.env)</h4>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px]">
+      <div class="bg-purple-50 border border-purple-200 rounded p-2"><code>ENABLE_KNOWLEDGE_BASE=true</code><br/><span class="text-slate-500" data-lang="en">Default ON. Bedrock KB.</span><span class="text-slate-500" data-lang="ko">기본 ON. Bedrock KB.</span></div>
+      <div class="bg-purple-50 border border-purple-200 rounded p-2"><code>ENABLE_EMBEDDING_PIPELINE=false</code><br/><span class="text-slate-500" data-lang="en">S3 + Lambda + OpenSearch.</span><span class="text-slate-500" data-lang="ko">S3 + Lambda + OpenSearch.</span></div>
+      <div class="bg-purple-50 border border-purple-200 rounded p-2"><code>ENABLE_OPENSEARCH_MCP=false</code><br/><span class="text-slate-500" data-lang="en">Requires EMBEDDING_PIPELINE.</span><span class="text-slate-500" data-lang="ko">EMBEDDING_PIPELINE 필요.</span></div>
+    </div>
+  </div>
+</section>
+
+<div id="ssm"></div><!-- Section 5: SSM Parameter Map -->
+<section class="mb-12">
+  <h2 class="text-xl font-bold mb-2" data-lang="en">SSM Parameter & Secrets Map</h2>
+  <h2 class="text-xl font-bold mb-2" data-lang="ko">SSM 파라미터 & 시크릿 맵</h2>
+  <p class="text-sm text-slate-600 mb-4" data-lang="en">Every inter-component communication uses SSM or Secrets Manager for service discovery. This is the complete map showing who writes and who reads each parameter.</p>
+  <p class="text-sm text-slate-600 mb-4" data-lang="ko">모든 컴포넌트 간 통신이 SSM 또는 Secrets Manager를 통해 서비스 발견을 수행합니다. 각 파라미터를 누가 쓰고 누가 읽는지 보여주는 전체 맵입니다.</p>
+
+  <div class="bg-white rounded-lg border overflow-hidden">
+    <table class="w-full text-[11px]">
+      <thead class="bg-slate-100"><tr><th class="p-2 text-left">Parameter</th><th class="p-2 text-left"><span data-lang="en">Written by</span><span data-lang="ko">작성자</span></th><th class="p-2 text-left"><span data-lang="en">Read by</span><span data-lang="ko">읽는 곳</span></th></tr></thead>
+      <tbody>
+        <tr class="border-t"><td class="p-2 font-mono">/orchestrator_agent/runtime/agent_arn</td><td class="p-2">CDK (Orchestrator stack)</td><td class="p-2">Chatbot UI (config.json)</td></tr>
+        <tr class="border-t bg-slate-50"><td class="p-2 font-mono">/text2sql_agent/runtime/agent_arn</td><td class="p-2">CDK (Text2SQL stack)</td><td class="p-2">Orchestrator Agent</td></tr>
+        <tr class="border-t"><td class="p-2 font-mono">/agentcore_gateway/gateway_url</td><td class="p-2">CDK (Gateway stack)</td><td class="p-2">Orchestrator Agent</td></tr>
+        <tr class="border-t bg-slate-50"><td class="p-2 font-mono">/workshop/knowledge_base/kb_id</td><td class="p-2">CDK (KB stack)</td><td class="p-2">Orchestrator (probed at startup)</td></tr>
+        <tr class="border-t"><td class="p-2 font-mono">/embedding_pipeline/config/opensearch_endpoint</td><td class="p-2">CDK (Pipeline stack)</td><td class="p-2">Lambda, OpenSearch MCP</td></tr>
+        <tr class="border-t bg-slate-50"><td class="p-2 font-mono">/jira_mcp/config/jira_base_url</td><td class="p-2">CDK (.env value)</td><td class="p-2">Jira MCP Server</td></tr>
+        <tr class="border-t"><td class="p-2 font-mono">/github_mcp/config/github_token</td><td class="p-2">CDK (.env value)</td><td class="p-2">GitHub MCP Server</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <details class="mt-4 bg-white rounded-lg border p-4">
+    <summary class="font-semibold text-xs cursor-pointer"><span class="chevron">▸</span> <span data-lang="en">Secrets Manager entries</span><span data-lang="ko">Secrets Manager 항목</span></summary>
+    <div class="mt-3 text-[11px] font-mono text-slate-600 space-y-1">
+      <p>orchestrator_agent/cognito/credentials → {user_pool_id, client_id, username, password}</p>
+      <p>text2sql_agent/cognito/credentials → {client_id, client_secret, token_url, scope}</p>
+      <p>jira_mcp/cognito/credentials → {client_id, client_secret, token_url, scope}</p>
+      <p>github_mcp/cognito/credentials → same</p>
+      <p>opensearch_mcp/cognito/credentials → same</p>
+    </div>
+    <p class="text-[10px] text-slate-400 mt-2" data-lang="en">Each Cognito secret is auto-created by CDK Custom Resources during deployment.</p>
+    <p class="text-[10px] text-slate-400 mt-2" data-lang="ko">각 Cognito 시크릿은 배포 중 CDK Custom Resource에 의해 자동 생성됩니다.</p>
+  </details>
+</section>
+
+<div id="pipeline"></div><!-- Section 6: Embedding Pipeline Detail -->
+<section class="mb-12">
+  <h2 class="text-xl font-bold mb-2" data-lang="en">Embedding Pipeline (Document RAG)</h2>
+  <h2 class="text-xl font-bold mb-2" data-lang="ko">임베딩 파이프라인 (문서 RAG)</h2>
+
+  <div class="mermaid">
+  graph LR
+    UPLOAD[📄 User uploads<br/>PDF/DOCX/PPTX/XLSX<br/>TXT/MD/HTML/CSV/JSON]
+    S3[🪣 S3 Bucket<br/>uploads/ prefix]
+    EVENT[⚡ S3 Event<br/>ObjectCreated]
+    LAMBDA[🐳 Lambda<br/>Docker ARM64/AMD64<br/>15min, 3GB RAM]
+    EXTRACT[📝 Text Extraction<br/>PyMuPDF, python-pptx<br/>python-docx, openpyxl]
+    CHUNK[✂️ Recursive Chunking<br/>Hierarchical separators<br/>File-type specific sizes]
+    EMBED[✨ Titan Embed V2<br/>1024 dimensions<br/>10 concurrent workers]
+    INDEX[🔍 OpenSearch<br/>Serverless<br/>kNN vector index]
+
+    UPLOAD --> S3
+    S3 --> EVENT
+    EVENT --> LAMBDA
+    LAMBDA --> EXTRACT
+    EXTRACT --> CHUNK
+    CHUNK --> EMBED
+    EMBED --> INDEX
+
+    style LAMBDA fill:#f3e8ff,stroke:#9333ea
+    style INDEX fill:#dcfce7,stroke:#16a34a
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+    <div class="bg-white rounded-lg border p-4">
+      <h4 class="font-semibold text-xs mb-2" data-lang="en">Chunking Settings by File Type</h4>
+      <h4 class="font-semibold text-xs mb-2" data-lang="ko">파일 유형별 청킹 설정</h4>
+      <table class="w-full text-[10px]">
+        <tr class="border-b"><th class="py-1 text-left">Type</th><th class="py-1">Chunk Size</th><th class="py-1">Overlap</th></tr>
+        <tr><td>PDF</td><td class="text-center">1000</td><td class="text-center">250</td></tr>
+        <tr><td>PPTX</td><td class="text-center">2000</td><td class="text-center">0</td></tr>
+        <tr><td>DOCX</td><td class="text-center">1000</td><td class="text-center">200</td></tr>
+        <tr><td>XLSX</td><td class="text-center">1500</td><td class="text-center">0</td></tr>
+        <tr><td>HTML/MD/TXT</td><td class="text-center">800</td><td class="text-center">200</td></tr>
+        <tr><td>CSV/JSON</td><td class="text-center">1000</td><td class="text-center">100</td></tr>
+      </table>
+    </div>
+    <div class="bg-white rounded-lg border p-4">
+      <h4 class="font-semibold text-xs mb-2" data-lang="en">Processing Limits</h4>
+      <h4 class="font-semibold text-xs mb-2" data-lang="ko">처리 제한</h4>
+      <table class="w-full text-[10px]">
+        <tr class="border-b"><th class="py-1 text-left"><span data-lang="en">Limit</span><span data-lang="ko">제한</span></th><th class="py-1 text-left"><span data-lang="en">Value</span><span data-lang="ko">값</span></th></tr>
+        <tr><td><span data-lang="en">Max file size</span><span data-lang="ko">최대 파일 크기</span></td><td>100 MB</td></tr>
+        <tr><td><span data-lang="en">Concurrent workers</span><span data-lang="ko">동시 워커</span></td><td>10</td></tr>
+        <tr><td><span data-lang="en">Bulk batch size</span><span data-lang="ko">벌크 배치 크기</span></td><td>50</td></tr>
+        <tr><td><span data-lang="en">Lambda timeout</span><span data-lang="ko">Lambda 타임아웃</span></td><td>15 min</td></tr>
+        <tr><td><span data-lang="en">Lambda memory</span><span data-lang="ko">Lambda 메모리</span></td><td>3008 MB</td></tr>
+        <tr><td><span data-lang="en">Deduplication</span><span data-lang="ko">중복 방지</span></td><td><span data-lang="en">Auto (same S3 key)</span><span data-lang="ko">자동 (동일 S3 key)</span></td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Navigation -->
+<div class="flex justify-between items-center pt-6 border-t">
+  <a href="index.html" class="text-sm text-slate-500 hover:text-blue-600">← <span data-lang="en">Home</span><span data-lang="ko">홈</span></a>
+  <a href="deploy.html" class="text-sm text-blue-600 font-medium hover:text-blue-800"><span data-lang="en">Deploy</span><span data-lang="ko">배포</span> →</a>
+</div>
+
+</main>
+
+<script>
+lucide.createIcons();
+mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis' } });
+function setLang(l) {
+  document.documentElement.lang = l;
+  localStorage.setItem('guide-lang', l);
+  document.getElementById('btn-en').className = l==='en' ? 'px-2 py-0.5 text-xs rounded bg-blue-100 text-blue-700 font-medium' : 'px-2 py-0.5 text-xs rounded text-slate-500 hover:bg-slate-100 font-medium';
+  document.getElementById('btn-ko').className = l==='ko' ? 'px-2 py-0.5 text-xs rounded bg-blue-100 text-blue-700 font-medium' : 'px-2 py-0.5 text-xs rounded text-slate-500 hover:bg-slate-100 font-medium';
+}
+const savedLang = localStorage.getItem('guide-lang');
+if (savedLang) setLang(savedLang);
+</script>
+<script src="nav.js"></script>
+</body>
+</html>

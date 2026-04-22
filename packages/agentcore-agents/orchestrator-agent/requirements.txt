@@ -1,0 +1,14 @@
+# Force rebuild v4 - use sigv4_auth (no mcp-proxy-for-aws)
+mcp
+httpx>=0.24.0
+boto3
+bedrock-agentcore-starter-toolkit
+strands-agents
+strands-agents-tools
+rpds-py
+jsonschema==4.17.3
+pydantic>=2.5.3
+pydantic-core>=2.14.6
+botocore
+starlette
+requests

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Troubleshooting — AgentCore Workshop</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body class="bg-gray-50 text-gray-900">
+<nav class="bg-white border-b sticky top-0 z-40 shadow-sm"><div class="max-w-5xl mx-auto px-6 flex items-center justify-between h-12"><div class="flex items-center gap-4"><a href="index.html" class="flex items-center gap-2 text-sm text-slate-600 hover:text-blue-600"><i data-lucide="arrow-left" class="w-4 h-4"></i><span data-lang="en">Home</span><span data-lang="ko">홈</span></a><span class="text-slate-300">|</span><span class="text-sm font-bold" data-lang="en">Troubleshooting</span><span class="text-sm font-bold" data-lang="ko">문제 해결</span></div><div class="flex gap-2"><button onclick="setLang('en')" id="btn-en" class="px-2 py-0.5 text-xs rounded bg-blue-100 text-blue-700 font-medium">EN</button><button onclick="setLang('ko')" id="btn-ko" class="px-2 py-0.5 text-xs rounded text-slate-500 hover:bg-slate-100 font-medium">KO</button></div></div></nav>
+
+<main class="max-w-5xl mx-auto px-6 py-8">
+<h1 class="text-2xl font-bold mb-6" data-lang="en">Troubleshooting & FAQ</h1>
+<h1 class="text-2xl font-bold mb-6" data-lang="ko">문제 해결 & FAQ</h1>
+
+<div class="space-y-3 mb-10">
+<details class="bg-white rounded-xl border overflow-hidden group">
+<summary class="p-4 flex items-center justify-between hover:bg-slate-50 cursor-pointer"><span class="font-medium text-sm" data-lang="en">Chat returns no response or error</span><span class="font-medium text-sm" data-lang="ko">채팅에서 응답 없음 또는 에러</span><i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i></summary>
+<div class="px-4 pb-4 text-sm text-slate-600 border-t pt-3 space-y-2">
+<p data-lang="en"><strong>Most likely cause:</strong> The model ID <code>global.anthropic.claude-sonnet-4-6</code> is a Global CRIS (Cross-Region Inference) model. It requires that your AWS account has Anthropic model access enabled.</p>
+<p data-lang="ko"><strong>가장 가능성 높은 원인:</strong> 모델 ID <code>global.anthropic.claude-sonnet-4-6</code>는 Global CRIS(교차 리전 추론) 모델입니다. AWS 계정에서 Anthropic 모델 접근이 활성화되어 있어야 합니다.</p>
+<p data-lang="en"><strong>How to diagnose:</strong></p><p data-lang="ko"><strong>진단 방법:</strong></p>
+<ol class="list-decimal pl-5 space-y-1 text-xs">
+<li data-lang="en">Open browser DevTools (F12) → Network tab</li><li data-lang="ko">브라우저 DevTools(F12) → Network 탭 열기</li>
+<li data-lang="en">Send a message in chat</li><li data-lang="ko">채팅에서 메시지 전송</li>
+<li data-lang="en">Find the <code>/invocations</code> request</li><li data-lang="ko"><code>/invocations</code> 요청 찾기</li>
+<li data-lang="en">Check the response body for error message</li><li data-lang="ko">응답 본문에서 에러 메시지 확인</li>
+</ol>
+<p class="mt-2 text-xs" data-lang="en">If you see "The provided model identifier is invalid" — your region doesn't support this model. Enable Anthropic model access in the Bedrock console.</p>
+<p class="mt-2 text-xs" data-lang="ko">"The provided model identifier is invalid"이 보이면 — 해당 리전에서 이 모델을 지원하지 않습니다. Bedrock 콘솔에서 Anthropic 모델 접근을 활성화하세요.</p>
+</div>
+</details>
+
+<details class="bg-white rounded-xl border overflow-hidden group">
+<summary class="p-4 flex items-center justify-between hover:bg-slate-50 cursor-pointer"><span class="font-medium text-sm" data-lang="en">Login screen doesn't appear</span><span class="font-medium text-sm" data-lang="ko">로그인 화면이 나타나지 않음</span><i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i></summary>
+<div class="px-4 pb-4 text-sm text-slate-600 border-t pt-3">
+<p data-lang="en"><strong>This is normal behavior.</strong> AWS Amplify automatically maintains your login session using a Cognito refresh token that lasts 30 days. Once logged in, you won't see the login screen again until the refresh token expires or you click "Logout".</p>
+<p data-lang="ko"><strong>이것은 정상 동작입니다.</strong> AWS Amplify가 30일간 유효한 Cognito refresh token으로 로그인 세션을 자동 유지합니다. 한 번 로그인하면 refresh token이 만료되거나 "로그아웃"을 클릭할 때까지 로그인 화면이 나타나지 않습니다.</p>
+<p class="mt-2 text-xs" data-lang="en"><strong>To force re-login:</strong> Click the "로그아웃" (Logout) button in the header, or clear browser localStorage.</p>
+<p class="mt-2 text-xs" data-lang="ko"><strong>강제 재로그인:</strong> 헤더의 "로그아웃" 버튼 클릭, 또는 브라우저 localStorage 삭제.</p>
+</div>
+</details>
+
+<details class="bg-white rounded-xl border overflow-hidden group">
+<summary class="p-4 flex items-center justify-between hover:bg-slate-50 cursor-pointer"><span class="font-medium text-sm" data-lang="en">Docker build is very slow on Windows</span><span class="font-medium text-sm" data-lang="ko">Windows에서 Docker 빌드가 매우 느림</span><i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i></summary>
+<div class="px-4 pb-4 text-sm text-slate-600 border-t pt-3">
+<p data-lang="en">The deploy script auto-detects your CPU architecture. On Intel/AMD Windows PCs, it sets <code>DOCKER_PLATFORM=amd64</code> which builds natively without emulation.</p>
+<p data-lang="ko">배포 스크립트가 CPU 아키텍처를 자동 감지합니다. Intel/AMD Windows PC에서는 <code>DOCKER_PLATFORM=amd64</code>를 설정하여 에뮬레이션 없이 네이티브로 빌드합니다.</p>
+<p class="mt-2 text-xs" data-lang="en"><strong>If you still see QEMU warnings:</strong> Verify the script output shows "Docker platform: amd64". If it shows "arm64" on an Intel machine, set manually: <code>set DOCKER_PLATFORM=amd64</code> before running.</p>
+<p class="mt-2 text-xs" data-lang="ko"><strong>여전히 QEMU 경고가 보이면:</strong> 스크립트 출력에서 "Docker platform: amd64"가 표시되는지 확인하세요. Intel 머신에서 "arm64"가 표시되면 수동 설정: 실행 전 <code>set DOCKER_PLATFORM=amd64</code>.</p>
+</div>
+</details>
+
+<details class="bg-white rounded-xl border overflow-hidden group">
+<summary class="p-4 flex items-center justify-between hover:bg-slate-50 cursor-pointer"><span class="font-medium text-sm" data-lang="en">CDK deploy fails: "SSM parameter bootstrap not found"</span><span class="font-medium text-sm" data-lang="ko">CDK 배포 실패: "SSM parameter bootstrap not found"</span><i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i></summary>
+<div class="px-4 pb-4 text-sm text-slate-600 border-t pt-3">
+<p data-lang="en"><strong>Cause:</strong> CDK is trying to deploy to the wrong region. This happens when your AWS profile has a default region set (e.g., us-east-1) that differs from your intended target.</p>
+<p data-lang="ko"><strong>원인:</strong> CDK가 잘못된 리전에 배포하려 합니다. AWS 프로필에 의도한 대상과 다른 기본 리전(예: us-east-1)이 설정되어 있을 때 발생합니다.</p>
+<p class="mt-2 text-xs" data-lang="en"><strong>Fix:</strong> The deploy script sets <code>CDK_DEFAULT_ACCOUNT</code> and <code>CDK_DEFAULT_REGION</code> automatically. If deploying manually, ensure ALL of these are set:</p>
+<p class="mt-2 text-xs" data-lang="ko"><strong>해결:</strong> 배포 스크립트가 <code>CDK_DEFAULT_ACCOUNT</code>와 <code>CDK_DEFAULT_REGION</code>을 자동 설정합니다. 수동 배포 시 이 모두를 설정하세요:</p>
+<div class="code-block mt-2"><button onclick="copyCode(this)" class="copy-btn">Copy</button><pre class="bg-slate-900 text-green-400 p-3 rounded text-xs font-mono">export CDK_DEFAULT_ACCOUNT=123456789012
+export CDK_DEFAULT_REGION=ap-northeast-2
+export AWS_DEFAULT_REGION=ap-northeast-2
+export AWS_REGION=ap-northeast-2</pre></div>
+</div>
+</details>
+
+<details class="bg-white rounded-xl border overflow-hidden group">
+<summary class="p-4 flex items-center justify-between hover:bg-slate-50 cursor-pointer"><span class="font-medium text-sm" data-lang="en">CloudFront returns 404 after deploy</span><span class="font-medium text-sm" data-lang="ko">배포 후 CloudFront에서 404 에러</span><i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i></summary>
+<div class="px-4 pb-4 text-sm text-slate-600 border-t pt-3">
+<p data-lang="en"><strong>Cause:</strong> CDK's BucketDeployment may not upload UI files if the <code>dist/</code> folder didn't exist at synth time. This is a known timing issue.</p>
+<p data-lang="ko"><strong>원인:</strong> synth 시점에 <code>dist/</code> 폴더가 없으면 CDK의 BucketDeployment가 UI 파일을 업로드하지 않을 수 있습니다. 알려진 타이밍 이슈입니다.</p>
+<p class="mt-2 text-xs" data-lang="en"><strong>Fix:</strong> The deploy script runs <code>aws s3 sync</code> after CDK deploy to ensure files are uploaded. If deploying manually:</p>
+<p class="mt-2 text-xs" data-lang="ko"><strong>해결:</strong> 배포 스크립트가 CDK 배포 후 <code>aws s3 sync</code>를 실행하여 파일 업로드를 보장합니다. 수동 배포 시:</p>
+<div class="code-block mt-2"><button onclick="copyCode(this)" class="copy-btn">Copy</button><pre class="bg-slate-900 text-green-400 p-3 rounded text-xs font-mono">BUCKET=$(aws cloudformation describe-stacks --stack-name WorkshopChatbotUi \
+  --query "Stacks[0].Outputs[?contains(OutputKey,'SiteBucket')].OutputValue" --output text)
+aws s3 sync packages/chatbot-ui/dist/ s3://$BUCKET/ --exclude config.json
+# Then invalidate CloudFront cache:
+DIST=$(aws cloudformation describe-stacks --stack-name WorkshopChatbotUi \
+  --query "Stacks[0].Outputs[?contains(OutputKey,'DistributionId')].OutputValue" --output text)
+aws cloudfront create-invalidation --distribution-id $DIST --paths "/*"</pre></div>
+</div>
+</details>
+
+<details class="bg-white rounded-xl border overflow-hidden group">
+<summary class="p-4 flex items-center justify-between hover:bg-slate-50 cursor-pointer"><span class="font-medium text-sm" data-lang="en">"Document Management" tab is missing in UI</span><span class="font-medium text-sm" data-lang="ko">UI에서 "문서 관리" 탭이 없음</span><i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i></summary>
+<div class="px-4 pb-4 text-sm text-slate-600 border-t pt-3">
+<p data-lang="en"><strong>Cause:</strong> The tab is intentionally hidden when <code>documentBucket</code> is empty in the deployed config.json. This happens when <code>ENABLE_EMBEDDING_PIPELINE</code> was set to <code>false</code> during deployment.</p>
+<p data-lang="ko"><strong>원인:</strong> 배포된 config.json에서 <code>documentBucket</code>이 비어있으면 탭이 의도적으로 숨겨집니다. 배포 시 <code>ENABLE_EMBEDDING_PIPELINE</code>이 <code>false</code>로 설정되었을 때 발생합니다.</p>
+<p class="mt-2 text-xs" data-lang="en"><strong>Fix:</strong> Set <code>ENABLE_EMBEDDING_PIPELINE=true</code> in .env and redeploy.</p>
+<p class="mt-2 text-xs" data-lang="ko"><strong>해결:</strong> .env에서 <code>ENABLE_EMBEDDING_PIPELINE=true</code> 설정 후 재배포.</p>
+</div>
+</details>
+
+<details class="bg-white rounded-xl border overflow-hidden group">
+<summary class="p-4 flex items-center justify-between hover:bg-slate-50 cursor-pointer"><span class="font-medium text-sm" data-lang="en">OpenSearch index query fails (aggregation error)</span><span class="font-medium text-sm" data-lang="ko">OpenSearch 인덱스 쿼리 실패 (aggregation 에러)</span><i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i></summary>
+<div class="px-4 pb-4 text-sm text-slate-600 border-t pt-3">
+<p data-lang="en"><strong>Cause:</strong> The index was created before the mapping fix (filename field was mapped as 'text' instead of 'keyword'). Aggregations don't work on text fields.</p>
+<p data-lang="ko"><strong>원인:</strong> 매핑 수정 전에 인덱스가 생성됨 (filename 필드가 'keyword' 대신 'text'로 매핑됨). text 필드에서는 aggregation이 작동하지 않습니다.</p>
+<p class="mt-2 text-xs" data-lang="en"><strong>Fix:</strong> Delete the index and re-upload a document. Lambda's <code>ensure_index_mapping()</code> will recreate it with correct keyword mapping.</p>
+<p class="mt-2 text-xs" data-lang="ko"><strong>해결:</strong> 인덱스를 삭제하고 문서를 다시 업로드하세요. Lambda의 <code>ensure_index_mapping()</code>이 올바른 keyword 매핑으로 재생성합니다.</p>
+</div>
+</details>
+</div>
+
+<div id="logs"></div><!-- Logs Section -->
+<h2 class="text-lg font-bold mb-4" data-lang="en">Logs & Debugging</h2>
+<h2 class="text-lg font-bold mb-4" data-lang="ko">로그 & 디버깅</h2>
+
+<div class="bg-white rounded-xl border p-5 mb-6">
+<h3 class="font-semibold text-sm mb-3" data-lang="en">CloudWatch Log Groups</h3>
+<h3 class="font-semibold text-sm mb-3" data-lang="ko">CloudWatch 로그 그룹</h3>
+<p class="text-xs text-slate-500 mb-3" data-lang="en">Each component writes to its own log group. The runtime ID is appended automatically by AgentCore.</p>
+<p class="text-xs text-slate-500 mb-3" data-lang="ko">각 컴포넌트가 자체 로그 그룹에 기록합니다. 런타임 ID는 AgentCore가 자동으로 추가합니다.</p>
+<div class="code-block"><button onclick="copyCode(this)" class="copy-btn">Copy</button><pre class="bg-slate-900 text-slate-300 p-4 rounded text-xs font-mono leading-relaxed"># AgentCore Runtimes (append -{RuntimeID}-DEFAULT at runtime)
+/aws/bedrock-agentcore/runtimes/orchestrator_agent-{ID}-DEFAULT
+/aws/bedrock-agentcore/runtimes/text2sql_agent-{ID}-DEFAULT
+/aws/bedrock-agentcore/runtimes/jira_mcp-{ID}-DEFAULT
+/aws/bedrock-agentcore/runtimes/github_mcp-{ID}-DEFAULT
+/aws/bedrock-agentcore/runtimes/opensearch_mcp-{ID}-DEFAULT
+
+# Lambda (embedding pipeline)
+/aws/lambda/embedding_pipeline-handler</pre></div>
+</div>
+
+<div class="bg-white rounded-xl border p-5">
+<h3 class="font-semibold text-sm mb-3" data-lang="en">Useful CLI Commands</h3>
+<h3 class="font-semibold text-sm mb-3" data-lang="ko">유용한 CLI 명령</h3>
+<div class="space-y-3">
+<div class="code-block"><p class="text-[10px] font-bold text-slate-400 mb-1" data-lang="en">Tail orchestrator logs (last 10 min, follow)</p><p class="text-[10px] font-bold text-slate-400 mb-1" data-lang="ko">오케스트레이터 로그 실시간 확인 (최근 10분)</p><button onclick="copyCode(this)" class="copy-btn">Copy</button><pre class="bg-slate-900 text-green-400 p-3 rounded text-xs font-mono">aws logs tail "/aws/bedrock-agentcore/runtimes/orchestrator_agent-ID-DEFAULT" --since 10m --follow</pre></div>
+<div class="code-block"><p class="text-[10px] font-bold text-slate-400 mb-1" data-lang="en">Check Lambda embedding errors</p><p class="text-[10px] font-bold text-slate-400 mb-1" data-lang="ko">Lambda 임베딩 에러 확인</p><button onclick="copyCode(this)" class="copy-btn">Copy</button><pre class="bg-slate-900 text-green-400 p-3 rounded text-xs font-mono">aws logs filter-log-events --log-group-name /aws/lambda/embedding_pipeline-handler --filter-pattern "ERROR" --start-time $(date -d '1 hour ago' +%s000)</pre></div>
+<div class="code-block"><p class="text-[10px] font-bold text-slate-400 mb-1" data-lang="en">Direct agent invocation test (bypasses UI)</p><p class="text-[10px] font-bold text-slate-400 mb-1" data-lang="ko">직접 에이전트 호출 테스트 (UI 우회)</p><button onclick="copyCode(this)" class="copy-btn">Copy</button><pre class="bg-slate-900 text-green-400 p-3 rounded text-xs font-mono">python debug_agent.py</pre></div>
+</div>
+</div>
+
+<div class="flex justify-between items-center pt-6 mt-8 border-t">
+<a href="customize.html" class="text-sm text-slate-500 hover:text-blue-600">← <span data-lang="en">Customization</span><span data-lang="ko">커스터마이징</span></a>
+<a href="index.html" class="text-sm text-blue-600 font-medium hover:text-blue-800"><span data-lang="en">Home</span><span data-lang="ko">홈</span></a>
+</div>
+</main>
+
+<script>
+lucide.createIcons();
+function setLang(l){document.documentElement.lang=l;localStorage.setItem('guide-lang',l);document.getElementById('btn-en').className=l==='en'?'px-2 py-0.5 text-xs rounded bg-blue-100 text-blue-700 font-medium':'px-2 py-0.5 text-xs rounded text-slate-500 hover:bg-slate-100 font-medium';document.getElementById('btn-ko').className=l==='ko'?'px-2 py-0.5 text-xs rounded bg-blue-100 text-blue-700 font-medium':'px-2 py-0.5 text-xs rounded text-slate-500 hover:bg-slate-100 font-medium';}
+function copyCode(btn){const pre=btn.closest('.code-block').querySelector('pre');navigator.clipboard.writeText(pre.textContent);btn.textContent='Copied!';setTimeout(()=>btn.textContent='Copy',2000);}
+const savedLang=localStorage.getItem('guide-lang');if(savedLang)setLang(savedLang);
+</script>
+<script src="nav.js"></script>
+</body>
+</html>

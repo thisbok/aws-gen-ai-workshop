@@ -1,0 +1,52 @@
+{
+  "version": "48.0.0",
+  "files": {
+    "bdc104ed9cab1b5b6421713c8155f0b753380595356f710400609664d3635eca": {
+      "displayName": "StoreCredsProvider/framework-onEvent/Code",
+      "source": {
+        "path": "asset.bdc104ed9cab1b5b6421713c8155f0b753380595356f710400609664d3635eca",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "430960587937-ap-northeast-2-d1ea1eb8": {
+          "bucketName": "cdk-hnb659fds-assets-430960587937-ap-northeast-2",
+          "objectKey": "bdc104ed9cab1b5b6421713c8155f0b753380595356f710400609664d3635eca.zip",
+          "region": "ap-northeast-2",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::430960587937:role/cdk-hnb659fds-file-publishing-role-430960587937-ap-northeast-2"
+        }
+      }
+    },
+    "2f510672dcfaf24cea384aa4adc75975f292623e6f18437f100c701afa3f3e13": {
+      "displayName": "AgentCoreWorkshopGitHubMcp Template",
+      "source": {
+        "path": "AgentCoreWorkshopGitHubMcp.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "430960587937-ap-northeast-2-d2540616": {
+          "bucketName": "cdk-hnb659fds-assets-430960587937-ap-northeast-2",
+          "objectKey": "2f510672dcfaf24cea384aa4adc75975f292623e6f18437f100c701afa3f3e13.json",
+          "region": "ap-northeast-2",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::430960587937:role/cdk-hnb659fds-file-publishing-role-430960587937-ap-northeast-2"
+        }
+      }
+    }
+  },
+  "dockerImages": {
+    "797bd27ba2640a0c10cc604e7dd1e082a454bb0f4afda7215934ececc13023fb": {
+      "displayName": "GitHubMCPRuntime/AgentRuntimeArtifact96baae80e63eb9a10cc039076b228f72",
+      "source": {
+        "directory": "asset.797bd27ba2640a0c10cc604e7dd1e082a454bb0f4afda7215934ececc13023fb",
+        "platform": "linux/arm64"
+      },
+      "destinations": {
+        "430960587937-ap-northeast-2-a9c71677": {
+          "repositoryName": "cdk-hnb659fds-container-assets-430960587937-ap-northeast-2",
+          "imageTag": "797bd27ba2640a0c10cc604e7dd1e082a454bb0f4afda7215934ececc13023fb",
+          "region": "ap-northeast-2",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::430960587937:role/cdk-hnb659fds-image-publishing-role-430960587937-ap-northeast-2"
+        }
+      }
+    }
+  }
+}

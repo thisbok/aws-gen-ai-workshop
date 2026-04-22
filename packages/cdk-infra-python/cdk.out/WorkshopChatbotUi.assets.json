@@ -1,0 +1,96 @@
+{
+  "version": "48.0.0",
+  "files": {
+    "faa95a81ae7d7373f3e1f242268f904eb748d8d0fdd306e8a6fe515a1905a7d6": {
+      "displayName": "WorkshopChatbotUi/Custom::S3AutoDeleteObjectsCustomResourceProvider Code",
+      "source": {
+        "path": "asset.faa95a81ae7d7373f3e1f242268f904eb748d8d0fdd306e8a6fe515a1905a7d6",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "430960587937-ap-northeast-2-cda84ab5": {
+          "bucketName": "cdk-hnb659fds-assets-430960587937-ap-northeast-2",
+          "objectKey": "faa95a81ae7d7373f3e1f242268f904eb748d8d0fdd306e8a6fe515a1905a7d6.zip",
+          "region": "ap-northeast-2",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::430960587937:role/cdk-hnb659fds-file-publishing-role-430960587937-ap-northeast-2"
+        }
+      }
+    },
+    "c49d356cac773d491c5f7ac148995a1181498a8e289429f8612a7f7e3814f535": {
+      "displayName": "DeployConfig/AwsCliLayer/Code",
+      "source": {
+        "path": "asset.c49d356cac773d491c5f7ac148995a1181498a8e289429f8612a7f7e3814f535.zip",
+        "packaging": "file"
+      },
+      "destinations": {
+        "430960587937-ap-northeast-2-44df29fa": {
+          "bucketName": "cdk-hnb659fds-assets-430960587937-ap-northeast-2",
+          "objectKey": "c49d356cac773d491c5f7ac148995a1181498a8e289429f8612a7f7e3814f535.zip",
+          "region": "ap-northeast-2",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::430960587937:role/cdk-hnb659fds-file-publishing-role-430960587937-ap-northeast-2"
+        }
+      }
+    },
+    "3423a042b818e31c1e34a19d6689ab2e5f9b70fcbe9e71df66f241b20a200bd9": {
+      "displayName": "Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/Code",
+      "source": {
+        "path": "asset.3423a042b818e31c1e34a19d6689ab2e5f9b70fcbe9e71df66f241b20a200bd9",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "430960587937-ap-northeast-2-f8ef44ec": {
+          "bucketName": "cdk-hnb659fds-assets-430960587937-ap-northeast-2",
+          "objectKey": "3423a042b818e31c1e34a19d6689ab2e5f9b70fcbe9e71df66f241b20a200bd9.zip",
+          "region": "ap-northeast-2",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::430960587937:role/cdk-hnb659fds-file-publishing-role-430960587937-ap-northeast-2"
+        }
+      }
+    },
+    "f11941f676800e33b8aa916d25478723db4153258478507bd1ea743088391986": {
+      "displayName": "DeployConfig/Asset1",
+      "source": {
+        "path": "asset.f11941f676800e33b8aa916d25478723db4153258478507bd1ea743088391986",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "430960587937-ap-northeast-2-a9469598": {
+          "bucketName": "cdk-hnb659fds-assets-430960587937-ap-northeast-2",
+          "objectKey": "f11941f676800e33b8aa916d25478723db4153258478507bd1ea743088391986.zip",
+          "region": "ap-northeast-2",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::430960587937:role/cdk-hnb659fds-file-publishing-role-430960587937-ap-northeast-2"
+        }
+      }
+    },
+    "94d3d813ae47f7f57709bd4e0f6bfe61193871931f21e4b1f3175c147ca1c2c3": {
+      "displayName": "DeployUiAssets/Asset1",
+      "source": {
+        "path": "asset.94d3d813ae47f7f57709bd4e0f6bfe61193871931f21e4b1f3175c147ca1c2c3",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "430960587937-ap-northeast-2-0a058b59": {
+          "bucketName": "cdk-hnb659fds-assets-430960587937-ap-northeast-2",
+          "objectKey": "94d3d813ae47f7f57709bd4e0f6bfe61193871931f21e4b1f3175c147ca1c2c3.zip",
+          "region": "ap-northeast-2",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::430960587937:role/cdk-hnb659fds-file-publishing-role-430960587937-ap-northeast-2"
+        }
+      }
+    },
+    "c8dd72e36effbd40e3e84d59ec9fd061f72320f11192de4df6cfd8fd4a164688": {
+      "displayName": "WorkshopChatbotUi Template",
+      "source": {
+        "path": "WorkshopChatbotUi.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "430960587937-ap-northeast-2-d2805710": {
+          "bucketName": "cdk-hnb659fds-assets-430960587937-ap-northeast-2",
+          "objectKey": "c8dd72e36effbd40e3e84d59ec9fd061f72320f11192de4df6cfd8fd4a164688.json",
+          "region": "ap-northeast-2",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::430960587937:role/cdk-hnb659fds-file-publishing-role-430960587937-ap-northeast-2"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

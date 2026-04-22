@@ -1,0 +1,30 @@
+vars {
+  mcpServerUrl: https://bedrock-agentcore.us-east-1.amazonaws.com/runtimes/arn%3Aaws%3Abedrock-agentcore%3Aus-east-1%3A987879449458%3Aruntime%2Flog_analysis_mcp-XFz9rF4gl1/invocations
+  bearerToken: eyJraWQiOiJaZCtFYm5Tc0x4N015QkhjblloMUVmY0ZcL25VMWs3aXc4dDgyUjhXQktnVT0iLCJhbGciOiJSUzI1NiJ9.eyJzdWIiOiI3NDI4MDQzOC1kMDIxLTcwMTQtNTlhZi0xYTQzMDliMzZiNmYiLCJpc3MiOiJodHRwczpcL1wvY29nbml0by1pZHAudXMtZWFzdC0xLmFtYXpvbmF3cy5jb21cL3VzLWVhc3QtMV9UdGJrSXk1TzciLCJjbGllbnRfaWQiOiIxYWtvM3AzMnJna2swOGlkYzVkY25uZzdmbCIsIm9yaWdpbl9qdGkiOiI2ZjkzNWZmNC02ZDExLTQyZGYtYjJhYi1hYWRiNGYyMGNkZDMiLCJldmVudF9pZCI6ImVkYzAwNjliLWQzMDgtNGNkNC04MTUyLWQyN2ZiNDA2NzQ4ZiIsInRva2VuX3VzZSI6ImFjY2VzcyIsInNjb3BlIjoiYXdzLmNvZ25pdG8uc2lnbmluLnVzZXIuYWRtaW4iLCJhdXRoX3RpbWUiOjE3NTUxMDAwNDUsImV4cCI6MTc1NTEwMzY0NSwiaWF0IjoxNzU1MTAwMDQ1LCJqdGkiOiI4OTVmZThiOS1hMjk5LTQ2M2MtYjJlNi0wMDkyYjZkNTYxYTQiLCJ1c2VybmFtZSI6InRlc3R1c2VyIn0.eZQcjiLbJNnrMrzTQkZVH7Sp9O9LLm4dTBjZvcr5iK6eoYuWcFYwc2nw88cB9vHdW466kI8or8ko5cObqIOx6tEFoARKaOwcxeoyYTGUXBaXLyi7tpQJ9lMC11Mzfn0XZWZCbslptlPaLQa8UaNzTq7zsVm4V1w6hPwCN2XAHjgF0aPTumBCo5aDhuBs36H1IwV44VIPmTPh-v3gfWQB17z01uO92FzD3E5ycnFu7HYnCZqlLe7IF4gMeBgmuSjDySKhh6aVD4bzNDt57JUaFprbrFisrX0U3n36swtkUR_T0Z0FKbiPYSrwUcCvrVTA5sfmdk_ixJD8IAtNoSnU1Q
+  
+  testId: {{$timestamp}}
+  conversationId: test_conversation_{{$timestamp}}
+  customerId: mcp_test_001
+  
+  sfHotel.Id: 10001
+  sfHotel.Code: HCSF
+  sfHotel.Name: Hyatt Centric Fisherman's Wharf San Francisco
+  
+  nyHotel.Id: 10004
+  nyHotel.Code: HCTS
+  nyHotel.Name: Hyatt Centric Times Square New York
+  
+  testGuest.Name: Test User
+  testGuest.Email: test_{{$timestamp}}@example.com
+  testGuest.Phone: 5551234567
+  
+  kingRoom.Code: B1K
+  kingRoom.Name: Club Level King
+  
+  queenRoom.Code: A2Q
+  queenRoom.Name: Standard Double Queen
+  
+  checkInDate: 2025-06-15
+  checkOutDate: 2025-06-20
+  guests: 2
+}

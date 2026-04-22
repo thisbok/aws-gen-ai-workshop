@@ -1,0 +1,82 @@
+{
+  "version": "48.0.0",
+  "files": {
+    "7fa1e366ee8a9ded01fc355f704cff92bfd179574e6f9cfee800a3541df1b200": {
+      "displayName": "AgentCoreWorkshopText2SqlAgent/Custom::VpcRestrictDefaultSGCustomResourceProvider Code",
+      "source": {
+        "path": "asset.7fa1e366ee8a9ded01fc355f704cff92bfd179574e6f9cfee800a3541df1b200",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "430960587937-ap-northeast-2-fd2b6cce": {
+          "bucketName": "cdk-hnb659fds-assets-430960587937-ap-northeast-2",
+          "objectKey": "7fa1e366ee8a9ded01fc355f704cff92bfd179574e6f9cfee800a3541df1b200.zip",
+          "region": "ap-northeast-2",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::430960587937:role/cdk-hnb659fds-file-publishing-role-430960587937-ap-northeast-2"
+        }
+      }
+    },
+    "e6d0c16bfba69548aabcfddd85fd62fde46af67f2ac4ced46378924b4dc13678": {
+      "displayName": "Pg8000Layer/Code",
+      "source": {
+        "path": "asset.e6d0c16bfba69548aabcfddd85fd62fde46af67f2ac4ced46378924b4dc13678",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "430960587937-ap-northeast-2-5c611394": {
+          "bucketName": "cdk-hnb659fds-assets-430960587937-ap-northeast-2",
+          "objectKey": "e6d0c16bfba69548aabcfddd85fd62fde46af67f2ac4ced46378924b4dc13678.zip",
+          "region": "ap-northeast-2",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::430960587937:role/cdk-hnb659fds-file-publishing-role-430960587937-ap-northeast-2"
+        }
+      }
+    },
+    "bdc104ed9cab1b5b6421713c8155f0b753380595356f710400609664d3635eca": {
+      "displayName": "DbInitProvider/framework-onEvent/Code",
+      "source": {
+        "path": "asset.bdc104ed9cab1b5b6421713c8155f0b753380595356f710400609664d3635eca",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "430960587937-ap-northeast-2-d1ea1eb8": {
+          "bucketName": "cdk-hnb659fds-assets-430960587937-ap-northeast-2",
+          "objectKey": "bdc104ed9cab1b5b6421713c8155f0b753380595356f710400609664d3635eca.zip",
+          "region": "ap-northeast-2",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::430960587937:role/cdk-hnb659fds-file-publishing-role-430960587937-ap-northeast-2"
+        }
+      }
+    },
+    "4cbbea870e3bd55d40d2cf9b7bd2d07e7de4b15f6a134e4e0db2873aa91cd592": {
+      "displayName": "AgentCoreWorkshopText2SqlAgent Template",
+      "source": {
+        "path": "AgentCoreWorkshopText2SqlAgent.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "430960587937-ap-northeast-2-50553993": {
+          "bucketName": "cdk-hnb659fds-assets-430960587937-ap-northeast-2",
+          "objectKey": "4cbbea870e3bd55d40d2cf9b7bd2d07e7de4b15f6a134e4e0db2873aa91cd592.json",
+          "region": "ap-northeast-2",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::430960587937:role/cdk-hnb659fds-file-publishing-role-430960587937-ap-northeast-2"
+        }
+      }
+    }
+  },
+  "dockerImages": {
+    "23599497c055f599d5479d6fce481f8b41752f96bb24aa923df346040b22ebaf": {
+      "displayName": "Text2SqlAgentRuntime/AgentRuntimeArtifact28490f3c410ffd5a8772813594738ab3",
+      "source": {
+        "directory": "asset.23599497c055f599d5479d6fce481f8b41752f96bb24aa923df346040b22ebaf",
+        "platform": "linux/arm64"
+      },
+      "destinations": {
+        "430960587937-ap-northeast-2-5839e5dc": {
+          "repositoryName": "cdk-hnb659fds-container-assets-430960587937-ap-northeast-2",
+          "imageTag": "23599497c055f599d5479d6fce481f8b41752f96bb24aa923df346040b22ebaf",
+          "region": "ap-northeast-2",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::430960587937:role/cdk-hnb659fds-image-publishing-role-430960587937-ap-northeast-2"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+Metadata-Version: 2.4
+Name: custom_resources
+Version: 0.1.0
+Summary: 
+Author: Amazon Web Services - Prototyping and Cloud Engineering
+Requires-Python: >=3.11,<4.0
+Classifier: Programming Language :: Python :: 3
+Classifier: Programming Language :: Python :: 3.11
+Classifier: Programming Language :: Python :: 3.12
+Classifier: Programming Language :: Python :: 3.13
+Classifier: Programming Language :: Python :: 3.14
+Requires-Dist: boto3 (>=1.40.49,<2.0.0)
+Requires-Dist: opensearch-py (>=3.0.0,<4.0.0)
+Requires-Dist: tenacity (>=9.1.2,<10.0.0)

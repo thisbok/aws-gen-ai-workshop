@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deploy — AgentCore Workshop</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body class="bg-gray-50 text-gray-900">
+<nav class="bg-white border-b sticky top-0 z-40 shadow-sm"><div class="max-w-5xl mx-auto px-6 flex items-center justify-between h-12"><div class="flex items-center gap-4"><a href="index.html" class="flex items-center gap-2 text-sm text-slate-600 hover:text-blue-600"><i data-lucide="arrow-left" class="w-4 h-4"></i><span data-lang="en">Home</span><span data-lang="ko">홈</span></a><span class="text-slate-300">|</span><span class="text-sm font-bold" data-lang="en">Deploy</span><span class="text-sm font-bold" data-lang="ko">배포</span></div><div class="flex gap-2"><button onclick="setLang('en')" id="btn-en" class="px-2 py-0.5 text-xs rounded bg-blue-100 text-blue-700 font-medium">EN</button><button onclick="setLang('ko')" id="btn-ko" class="px-2 py-0.5 text-xs rounded text-slate-500 hover:bg-slate-100 font-medium">KO</button></div></div></nav>
+
+<main class="max-w-5xl mx-auto px-6 py-8">
+
+<!-- TL;DR -->
+<div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-2 border-blue-200 rounded-2xl p-6 mb-8">
+<h1 class="text-xl font-bold mb-3" data-lang="en">Quick Deploy — One Command</h1>
+<h1 class="text-xl font-bold mb-3" data-lang="ko">빠른 배포 — 하나의 명령</h1>
+<p class="text-sm text-slate-600 mb-4" data-lang="en">Make sure <a href="prerequisites.html" class="text-blue-600 underline">prerequisites</a> are installed. Then run:</p>
+<p class="text-sm text-slate-600 mb-4" data-lang="ko"><a href="prerequisites.html" class="text-blue-600 underline">사전 준비</a>가 완료되었는지 확인 후 실행:</p>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+<div class="code-block"><p class="text-[10px] font-bold text-slate-500 mb-1">macOS / Linux</p><button onclick="copyCode(this)" class="copy-btn">Copy</button><pre class="bg-slate-900 text-green-400 p-3 rounded text-sm font-mono">chmod +x deploy.sh
+./deploy.sh --profile YOUR_PROFILE --region ap-northeast-2</pre></div>
+<div class="code-block"><p class="text-[10px] font-bold text-slate-500 mb-1">Windows (CMD or PowerShell)</p><button onclick="copyCode(this)" class="copy-btn">Copy</button><pre class="bg-slate-900 text-green-400 p-3 rounded text-sm font-mono">deploy.bat --profile YOUR_PROFILE --region ap-northeast-2</pre></div>
+</div>
+<p class="text-xs text-slate-500" data-lang="en">⏱ Takes 15-30 minutes. Interactive — asks you to choose features and enter credentials. Prints CloudFront URL when done.</p>
+<p class="text-xs text-slate-500" data-lang="ko">⏱ 15-30분 소요. 대화형 — 피처를 선택하고 자격증명을 입력하도록 안내합니다. 완료 시 CloudFront URL을 출력합니다.</p>
+</div>
+
+<!-- What the script does -->
+<section class="mb-10">
+<h2 class="text-lg font-bold mb-4" data-lang="en">What the deploy script does (step by step)</h2>
+<h2 class="text-lg font-bold mb-4" data-lang="ko">배포 스크립트가 하는 일 (단계별)</h2>
+<div class="space-y-2">
+<div class="bg-white rounded-lg border p-4 flex gap-3"><span class="bg-blue-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold shrink-0">1</span><div><p class="font-medium text-sm" data-lang="en">Prerequisites check</p><p class="font-medium text-sm" data-lang="ko">사전 조건 확인</p><p class="text-xs text-slate-500" data-lang="en">Verifies python, node, pnpm, aws, cdk, docker are installed and running.</p><p class="text-xs text-slate-500" data-lang="ko">python, node, pnpm, aws, cdk, docker가 설치되어 실행 중인지 확인합니다.</p></div></div>
+<div class="bg-white rounded-lg border p-4 flex gap-3"><span class="bg-blue-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold shrink-0">2</span><div><p class="font-medium text-sm" data-lang="en">AWS configuration</p><p class="font-medium text-sm" data-lang="ko">AWS 구성</p><p class="text-xs text-slate-500" data-lang="en">Sets AWS_PROFILE, verifies authentication (sts get-caller-identity), sets region, auto-detects CPU architecture for Docker builds.</p><p class="text-xs text-slate-500" data-lang="ko">AWS_PROFILE 설정, 인증 확인(sts get-caller-identity), 리전 설정, Docker 빌드를 위한 CPU 아키텍처 자동 감지.</p></div></div>
+<div class="bg-white rounded-lg border p-4 flex gap-3"><span class="bg-blue-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold shrink-0">3</span><div><p class="font-medium text-sm" data-lang="en">Feature selection</p><p class="font-medium text-sm" data-lang="ko">피처 선택</p><p class="text-xs text-slate-500" data-lang="en">Choose: Knowledge Base (Y/N), Embedding Pipeline (Y/N), OpenSearch MCP (Y/N if pipeline enabled).</p><p class="text-xs text-slate-500" data-lang="ko">선택: Knowledge Base (Y/N), Embedding Pipeline (Y/N), OpenSearch MCP (파이프라인 활성 시 Y/N).</p></div></div>
+<div class="bg-white rounded-lg border p-4 flex gap-3"><span class="bg-blue-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold shrink-0">4</span><div><p class="font-medium text-sm" data-lang="en">Credentials input</p><p class="font-medium text-sm" data-lang="ko">자격증명 입력</p><p class="text-xs text-slate-500" data-lang="en">Jira URL/email/token, GitHub token/username. Press Enter to skip any — they're optional.</p><p class="text-xs text-slate-500" data-lang="ko">Jira URL/이메일/토큰, GitHub 토큰/사용자명. Enter로 스킵 가능 — 모두 선택 사항입니다.</p></div></div>
+<div class="bg-white rounded-lg border p-4 flex gap-3"><span class="bg-blue-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold shrink-0">5</span><div><p class="font-medium text-sm" data-lang="en">Generate .env → Python venv → UI build</p><p class="font-medium text-sm" data-lang="ko">.env 생성 → Python 가상환경 → UI 빌드</p><p class="text-xs text-slate-500" data-lang="en">Creates packages/cdk-infra-python/.env, creates Python venv with CDK dependencies, builds React chatbot UI.</p><p class="text-xs text-slate-500" data-lang="ko">packages/cdk-infra-python/.env 생성, CDK 의존성이 있는 Python venv 생성, React 채팅 UI 빌드.</p></div></div>
+<div class="bg-white rounded-lg border p-4 flex gap-3"><span class="bg-blue-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold shrink-0">6</span><div><p class="font-medium text-sm" data-lang="en">CDK bootstrap → Deploy all stacks</p><p class="font-medium text-sm" data-lang="ko">CDK 부트스트랩 → 전체 스택 배포</p><p class="text-xs text-slate-500" data-lang="en">Bootstraps CDK in your account/region, then deploys 6-9 CloudFormation stacks (depending on features selected). Builds Docker images for each agent/MCP server.</p><p class="text-xs text-slate-500" data-lang="ko">계정/리전에서 CDK를 부트스트랩한 후 6-9개 CloudFormation 스택을 배포합니다(선택한 피처에 따라). 각 에이전트/MCP 서버의 Docker 이미지를 빌드합니다.</p></div></div>
+<div class="bg-white rounded-lg border p-4 flex gap-3"><span class="bg-blue-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold shrink-0">7</span><div><p class="font-medium text-sm" data-lang="en">Upload UI → Invalidate CloudFront → Print URL</p><p class="font-medium text-sm" data-lang="ko">UI 업로드 → CloudFront 무효화 → URL 출력</p><p class="text-xs text-slate-500" data-lang="en">Syncs built UI files to S3, invalidates CDN cache, outputs the final CloudFront URL and login credentials.</p><p class="text-xs text-slate-500" data-lang="ko">빌드된 UI 파일을 S3에 동기화, CDN 캐시 무효화, 최종 CloudFront URL과 로그인 자격증명을 출력합니다.</p></div></div>
+</div>
+</section>
+
+<div id="features"></div><!-- Feature Flags -->
+<section class="mb-10">
+<h2 class="text-lg font-bold mb-4" data-lang="en">Feature Flags</h2>
+<h2 class="text-lg font-bold mb-4" data-lang="ko">피처 플래그</h2>
+<p class="text-sm text-slate-600 mb-4" data-lang="en">Optional components controlled via <code>.env</code> file or interactive script selection:</p>
+<p class="text-sm text-slate-600 mb-4" data-lang="ko"><code>.env</code> 파일 또는 대화형 스크립트 선택으로 제어되는 선택적 컴포넌트:</p>
+<div class="bg-white rounded-xl border overflow-hidden">
+<table class="w-full text-sm"><thead class="bg-slate-100"><tr><th class="p-3 text-left">Flag</th><th class="p-3 text-center">Default</th><th class="p-3 text-left"><span data-lang="en">What it deploys</span><span data-lang="ko">배포 내용</span></th><th class="p-3 text-left"><span data-lang="en">Requires</span><span data-lang="ko">필요 조건</span></th></tr></thead>
+<tbody>
+<tr class="border-t"><td class="p-3 font-mono text-xs">ENABLE_KNOWLEDGE_BASE</td><td class="p-3 text-center font-bold text-green-600">true</td><td class="p-3 text-xs"><span data-lang="en">Bedrock Knowledge Base + Web Crawler data source</span><span data-lang="ko">Bedrock 지식 베이스 + 웹 크롤러 데이터 소스</span></td><td class="p-3 text-xs">—</td></tr>
+<tr class="border-t bg-slate-50"><td class="p-3 font-mono text-xs">ENABLE_EMBEDDING_PIPELINE</td><td class="p-3 text-center text-slate-400">false</td><td class="p-3 text-xs"><span data-lang="en">S3 bucket, OpenSearch Serverless, Lambda, Cognito Identity Pool</span><span data-lang="ko">S3 버킷, OpenSearch Serverless, Lambda, Cognito Identity Pool</span></td><td class="p-3 text-xs">—</td></tr>
+<tr class="border-t"><td class="p-3 font-mono text-xs">ENABLE_OPENSEARCH_MCP</td><td class="p-3 text-center text-slate-400">false</td><td class="p-3 text-xs"><span data-lang="en">OpenSearch MCP Server + Gateway target for RAG search</span><span data-lang="ko">OpenSearch MCP 서버 + Gateway 타겟 (RAG 검색)</span></td><td class="p-3 text-xs text-red-600 font-medium">EMBEDDING_PIPELINE=true</td></tr>
+</tbody></table>
+</div>
+<div class="bg-red-50 border border-red-200 rounded-lg p-3 mt-3 text-xs text-red-700" data-lang="en"><strong>Validation:</strong> Setting <code>ENABLE_OPENSEARCH_MCP=true</code> without <code>ENABLE_EMBEDDING_PIPELINE=true</code> causes a ValueError. The OpenSearch MCP needs the collection created by the pipeline.</div>
+<div class="bg-red-50 border border-red-200 rounded-lg p-3 mt-3 text-xs text-red-700" data-lang="ko"><strong>검증:</strong> <code>ENABLE_EMBEDDING_PIPELINE=true</code> 없이 <code>ENABLE_OPENSEARCH_MCP=true</code>를 설정하면 ValueError가 발생합니다. OpenSearch MCP는 파이프라인이 생성한 컬렉션이 필요합니다.</div>
+</section>
+
+<div id="verify"></div><!-- Verify -->
+<section class="mb-10">
+<h2 class="text-lg font-bold mb-4" data-lang="en">After Deploy — Verification Checklist</h2>
+<h2 class="text-lg font-bold mb-4" data-lang="ko">배포 후 — 검증 체크리스트</h2>
+<div class="bg-white rounded-xl border p-5 space-y-2">
+<label class="flex items-start gap-3 text-sm"><input type="checkbox" class="mt-0.5"><span data-lang="en">Open the CloudFront URL printed at the end of deployment</span><span data-lang="ko">배포 마지막에 출력된 CloudFront URL을 브라우저에서 열기</span></label>
+<label class="flex items-start gap-3 text-sm"><input type="checkbox" class="mt-0.5"><span data-lang="en">Login with <code>testuser</code> / <code>MyPassword123!</code></span><span data-lang="ko"><code>testuser</code> / <code>MyPassword123!</code>로 로그인</span></label>
+<label class="flex items-start gap-3 text-sm"><input type="checkbox" class="mt-0.5"><span data-lang="en">Send: "고객별 총 매출액을 보여줘" — should return data table (Text2SQL)</span><span data-lang="ko">"고객별 총 매출액을 보여줘" 전송 — 데이터 테이블이 반환되어야 함 (Text2SQL)</span></label>
+<label class="flex items-start gap-3 text-sm"><input type="checkbox" class="mt-0.5"><span data-lang="en">Send a follow-up: "그 중 미국 고객만" — tests conversation memory</span><span data-lang="ko">후속 질문: "그 중 미국 고객만" — 대화 메모리 테스트</span></label>
+<label class="flex items-start gap-3 text-sm"><input type="checkbox" class="mt-0.5"><span data-lang="en">(If Embedding Pipeline ON) Upload a PDF → see "임베딩 처리 중" status</span><span data-lang="ko">(Embedding Pipeline 활성 시) PDF 업로드 → "임베딩 처리 중" 상태 확인</span></label>
+<label class="flex items-start gap-3 text-sm"><input type="checkbox" class="mt-0.5"><span data-lang="en">(If OpenSearch MCP ON) Search uploaded document content → get RAG results</span><span data-lang="ko">(OpenSearch MCP 활성 시) 업로드한 문서 내용 검색 → RAG 결과 확인</span></label>
+</div>
+</section>
+
+<div id="destroy"></div><!-- Destroy -->
+<section class="mb-10">
+<h2 class="text-lg font-bold mb-4" data-lang="en">Destroy All Resources</h2>
+<h2 class="text-lg font-bold mb-4" data-lang="ko">전체 리소스 삭제</h2>
+<div class="bg-red-50 border-l-4 border-red-500 p-4 mb-4">
+<p class="text-sm text-red-800 font-semibold" data-lang="en">⚠️ This permanently deletes all AWS resources created by this workshop.</p>
+<p class="text-sm text-red-800 font-semibold" data-lang="ko">⚠️ 이 워크숍에서 생성된 모든 AWS 리소스를 영구적으로 삭제합니다.</p>
+</div>
+<div class="code-block bg-white rounded-lg border p-4"><button onclick="copyCode(this)" class="copy-btn">Copy</button><pre class="bg-slate-900 text-green-400 p-3 rounded text-sm font-mono"># macOS / Linux
+./deploy.sh --profile YOUR_PROFILE --destroy
+
+# Windows
+deploy.bat --profile YOUR_PROFILE --destroy</pre></div>
+</section>
+
+<div class="flex justify-between items-center pt-6 border-t">
+<a href="prerequisites.html" class="text-sm text-slate-500 hover:text-blue-600">← <span data-lang="en">Prerequisites</span><span data-lang="ko">사전 준비</span></a>
+<a href="customize.html" class="text-sm text-blue-600 font-medium hover:text-blue-800"><span data-lang="en">Customization</span><span data-lang="ko">커스터마이징</span> →</a>
+</div>
+</main>
+
+<script>
+lucide.createIcons();
+function setLang(l){document.documentElement.lang=l;localStorage.setItem('guide-lang',l);document.getElementById('btn-en').className=l==='en'?'px-2 py-0.5 text-xs rounded bg-blue-100 text-blue-700 font-medium':'px-2 py-0.5 text-xs rounded text-slate-500 hover:bg-slate-100 font-medium';document.getElementById('btn-ko').className=l==='ko'?'px-2 py-0.5 text-xs rounded bg-blue-100 text-blue-700 font-medium':'px-2 py-0.5 text-xs rounded text-slate-500 hover:bg-slate-100 font-medium';}
+function copyCode(btn){const pre=btn.closest('.code-block').querySelector('pre');navigator.clipboard.writeText(pre.textContent);btn.textContent='Copied!';setTimeout(()=>btn.textContent='Copy',2000);}
+const savedLang=localStorage.getItem('guide-lang');if(savedLang)setLang(savedLang);
+</script>
+<script src="nav.js"></script>
+</body>
+</html>

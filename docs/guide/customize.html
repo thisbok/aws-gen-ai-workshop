@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customization — AgentCore Workshop</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body class="bg-gray-50 text-gray-900">
+<nav class="bg-white border-b sticky top-0 z-40 shadow-sm"><div class="max-w-5xl mx-auto px-6 flex items-center justify-between h-12"><div class="flex items-center gap-4"><a href="index.html" class="flex items-center gap-2 text-sm text-slate-600 hover:text-blue-600"><i data-lucide="arrow-left" class="w-4 h-4"></i><span data-lang="en">Home</span><span data-lang="ko">홈</span></a><span class="text-slate-300">|</span><span class="text-sm font-bold" data-lang="en">Customization</span><span class="text-sm font-bold" data-lang="ko">커스터마이징</span></div><div class="flex gap-2"><button onclick="setLang('en')" id="btn-en" class="px-2 py-0.5 text-xs rounded bg-blue-100 text-blue-700 font-medium">EN</button><button onclick="setLang('ko')" id="btn-ko" class="px-2 py-0.5 text-xs rounded text-slate-500 hover:bg-slate-100 font-medium">KO</button></div></div></nav>
+
+<main class="max-w-5xl mx-auto px-6 py-8">
+
+<h1 class="text-2xl font-bold mb-2" data-lang="en">Add Your Own Agent or MCP Server</h1>
+<h1 class="text-2xl font-bold mb-2" data-lang="ko">자신만의 Agent 또는 MCP 서버 추가</h1>
+<p class="text-sm text-slate-600 mb-8" data-lang="en">This guide shows you how to extend the system with new capabilities. Choose the right approach first, then follow the step-by-step instructions.</p>
+<p class="text-sm text-slate-600 mb-8" data-lang="ko">이 가이드는 새로운 기능으로 시스템을 확장하는 방법을 보여줍니다. 먼저 적절한 접근 방식을 선택한 후 단계별 안내를 따르세요.</p>
+
+<!-- Decision Flowchart -->
+<section class="mb-12">
+<h2 class="text-lg font-bold mb-4" data-lang="en">Decision Guide: Agent vs MCP Server</h2>
+<h2 class="text-lg font-bold mb-4" data-lang="ko">결정 가이드: Agent vs MCP 서버</h2>
+
+<div class="mermaid">
+flowchart TD
+    START["🤔 You want to add a new capability"]
+    Q1{"Does it need its own\nLLM reasoning?"}
+    Q2{"Is it primarily calling\nan external API?"}
+    AGENT["🤖 Build an AGENT\n(HTTP protocol)"]
+    MCP["🔌 Build an MCP SERVER\n(Gateway auto-discovery)"]
+
+    START --> Q1
+    Q1 -->|"Yes\n(e.g., NL→SQL, code analysis)"| AGENT
+    Q1 -->|"No"| Q2
+    Q2 -->|"Yes\n(e.g., Asana, Slack, Jira)"| MCP
+    Q2 -->|"Not sure"| MCP
+
+    style AGENT fill:#fef3c7,stroke:#d97706
+    style MCP fill:#dcfce7,stroke:#16a34a
+    style START fill:#eff6ff,stroke:#2563eb
+</div>
+
+<!-- Comparison -->
+<div class="bg-white rounded-xl border overflow-hidden mt-6">
+<table class="w-full text-sm"><thead class="bg-slate-100"><tr><th class="p-3 text-left"><span data-lang="en">Aspect</span><span data-lang="ko">항목</span></th><th class="p-3 text-left text-green-700">MCP Server</th><th class="p-3 text-left text-amber-700">Agent</th></tr></thead>
+<tbody>
+<tr class="border-t"><td class="p-3 font-medium"><span data-lang="en">When to use</span><span data-lang="ko">사용 시점</span></td><td class="p-3 text-xs"><span data-lang="en">API wrapper, tool collection</span><span data-lang="ko">API 래퍼, 도구 모음</span></td><td class="p-3 text-xs"><span data-lang="en">Complex reasoning, multi-step logic</span><span data-lang="ko">복잡한 추론, 다단계 로직</span></td></tr>
+<tr class="border-t bg-slate-50"><td class="p-3 font-medium"><span data-lang="en">Protocol</span><span data-lang="ko">프로토콜</span></td><td class="p-3 text-xs">MCP (via Gateway)</td><td class="p-3 text-xs">HTTP (direct invocation)</td></tr>
+<tr class="border-t"><td class="p-3 font-medium"><span data-lang="en">Orchestrator change</span><span data-lang="ko">오케스트레이터 변경</span></td><td class="p-3 text-xs text-green-600 font-bold"><span data-lang="en">None (auto-discovered)</span><span data-lang="ko">없음 (자동 발견)</span></td><td class="p-3 text-xs text-amber-600"><span data-lang="en">invoke + @tool + prompt update</span><span data-lang="ko">invoke + @tool + 프롬프트 업데이트</span></td></tr>
+<tr class="border-t bg-slate-50"><td class="p-3 font-medium"><span data-lang="en">Files to create</span><span data-lang="ko">생성할 파일</span></td><td class="p-3 text-xs">4 (server, Dockerfile, requirements, CDK)</td><td class="p-3 text-xs">4 (agent, Dockerfile, requirements, CDK)</td></tr>
+<tr class="border-t"><td class="p-3 font-medium"><span data-lang="en">Files to modify</span><span data-lang="ko">수정할 파일</span></td><td class="p-3 text-xs text-green-600 font-bold">3 (gateway, app.py, cdk.json)</td><td class="p-3 text-xs text-amber-600">5 (orchestrator, prompts, gateway, app.py, cdk.json)</td></tr>
+<tr class="border-t bg-slate-50"><td class="p-3 font-medium"><span data-lang="en">Examples</span><span data-lang="ko">예시</span></td><td class="p-3 text-xs">Asana, Slack, Confluence, JIRA</td><td class="p-3 text-xs">RDS Text2SQL, Code Analyzer</td></tr>
+<tr class="border-t"><td class="p-3 font-medium"><span data-lang="en">Sample code</span><span data-lang="ko">샘플 코드</span></td><td class="p-3 text-xs font-mono">samples/asana-mcp-server/</td><td class="p-3 text-xs font-mono">samples/rds-text2sql-agent/</td></tr>
+</tbody></table>
+</div>
+</section>
+
+<!-- MCP Server Section -->
+<section class="mb-12" id="add-mcp">
+<h2 class="text-xl font-bold mb-2 flex items-center gap-2"><i data-lucide="plug" class="w-5 h-5 text-green-500"></i> <span data-lang="en">Add MCP Server (Recommended)</span><span data-lang="ko">MCP 서버 추가 (권장)</span></h2>
+<p class="text-sm text-slate-600 mb-4" data-lang="en">MCP servers are auto-discovered by the orchestrator via Gateway. <strong>Zero orchestrator code changes.</strong></p>
+<p class="text-sm text-slate-600 mb-4" data-lang="ko">MCP 서버는 Gateway를 통해 오케스트레이터가 자동 발견합니다. <strong>오케스트레이터 코드 변경 제로.</strong></p>
+
+<!-- Fast Track -->
+<details class="bg-green-50 border border-green-200 rounded-xl p-5 mb-6" open>
+<summary class="font-bold text-sm text-green-800 cursor-pointer"><span data-lang="en">⚡ Fast Track — 7 commands (experienced developers)</span><span data-lang="ko">⚡ 빠른 경로 — 7개 명령 (숙련된 개발자)</span></summary>
+<div class="code-block mt-3"><button onclick="copyCode(this)" class="copy-btn">Copy</button><pre class="bg-slate-900 text-green-400 p-4 rounded text-xs font-mono leading-relaxed"># 1. Copy the sample as your starting point
+cp -r samples/asana-mcp-server/ packages/agentcore-mcp-servers/YOUR-SERVICE/
+
+# 2. Copy the CDK stack template
+cp packages/cdk-infra-python/src/stacks/github_mcp_stack.py \
+   packages/cdk-infra-python/src/stacks/your_service_mcp_stack.py
+
+# 3. Find-and-replace in the CDK stack (6 changes):
+#    GitHubMcpAgentCoreStack → YourServiceMcpStack
+#    "github-mcp-agentcore"  → "your-service-mcp-agentcore"
+#    "github_mcp"            → "your_service_mcp"
+#    "github-mcp"            → "your-service"  (Docker path)
+#    GitHubMCPRuntime        → YourServiceMCPRuntime
+#    github_token/username   → your_api_key (SSM params)
+
+# 4. Add context to cdk.json:
+#    "your-service-mcp-agentcore": { "tool-name": "your_service_mcp" }
+
+# 5. Add to app.py: import + instantiate + dependency
+
+# 6. Add to agentcore_gateway_stack.py: constructor param + _add_mcp_target()
+
+# 7. Deploy
+./deploy.sh --profile YOUR_PROFILE --region ap-northeast-2</pre></div>
+</details>
+
+<!-- Detailed Steps -->
+<div class="space-y-4">
+<div class="bg-white rounded-xl border p-5">
+<h3 class="font-bold text-sm mb-3 flex items-center gap-2"><span class="bg-green-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs">1</span> <span data-lang="en">Create MCP Server Code</span><span data-lang="ko">MCP 서버 코드 생성</span></h3>
+<pre class="bg-slate-100 p-3 rounded text-xs font-mono mb-3">packages/agentcore-mcp-servers/your-service/
+├── your_service_mcp.py    # FastMCP server with @mcp.tool() decorated functions
+├── Dockerfile             # Container (clone from github-mcp/Dockerfile)
+├── requirements.txt       # mcp, fastmcp, boto3, your-api-sdk
+└── .dockerignore          # Standard Python ignores</pre>
+<p class="text-xs text-slate-600 mb-2" data-lang="en"><strong>Key pattern:</strong> Your main file must use <code>FastMCP(host="0.0.0.0", stateless_http=True)</code> and end with <code>mcp.run(transport="streamable-http")</code>.</p>
+<p class="text-xs text-slate-600 mb-2" data-lang="ko"><strong>핵심 패턴:</strong> 메인 파일은 <code>FastMCP(host="0.0.0.0", stateless_http=True)</code>를 사용하고 <code>mcp.run(transport="streamable-http")</code>로 끝나야 합니다.</p>
+
+<details class="mt-3"><summary class="text-xs text-blue-600 cursor-pointer font-medium"><span data-lang="en">💡 Why this pattern works</span><span data-lang="ko">💡 이 패턴이 작동하는 이유</span></summary>
+<div class="mt-2 text-xs text-slate-500 bg-slate-50 rounded p-3 space-y-1">
+<p data-lang="en">• <code>stateless_http=True</code>: AgentCore runs your server as a stateless container. Each request is independent.</p>
+<p data-lang="ko">• <code>stateless_http=True</code>: AgentCore가 서버를 상태 없는 컨테이너로 실행합니다. 각 요청이 독립적입니다.</p>
+<p data-lang="en">• <code>host="0.0.0.0"</code>: Listen on all interfaces so AgentCore can reach the container.</p>
+<p data-lang="ko">• <code>host="0.0.0.0"</code>: 모든 인터페이스에서 리스닝하여 AgentCore가 컨테이너에 접근할 수 있게 합니다.</p>
+<p data-lang="en">• <code>@mcp.tool()</code> functions become tools that Gateway advertises to the orchestrator.</p>
+<p data-lang="ko">• <code>@mcp.tool()</code> 함수가 Gateway가 오케스트레이터에 알리는 도구가 됩니다.</p>
+<p data-lang="en">• The Dockerfile CMD must use <code>python -m your_module</code> (not <code>python file.py</code>) for proper module loading.</p>
+<p data-lang="ko">• Dockerfile CMD는 올바른 모듈 로딩을 위해 <code>python file.py</code>가 아닌 <code>python -m your_module</code>을 사용해야 합니다.</p>
+</div></details>
+</div>
+
+<div class="bg-white rounded-xl border p-5">
+<h3 class="font-bold text-sm mb-3 flex items-center gap-2"><span class="bg-green-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs">2</span> <span data-lang="en">Create CDK Stack</span><span data-lang="ko">CDK 스택 생성</span></h3>
+<p class="text-sm text-slate-600 mb-3" data-lang="en">Clone <code>github_mcp_stack.py</code> and change only these parts (everything else stays identical):</p>
+<p class="text-sm text-slate-600 mb-3" data-lang="ko"><code>github_mcp_stack.py</code>를 복제하고 이 부분만 변경합니다 (나머지는 동일하게 유지):</p>
+<div class="overflow-x-auto"><table class="w-full text-xs border rounded-lg overflow-hidden">
+<thead class="bg-slate-100"><tr><th class="p-2 text-left"><span data-lang="en">Item</span><span data-lang="ko">항목</span></th><th class="p-2 text-left">GitHub (original)</th><th class="p-2 text-left text-green-600">Your Service</th></tr></thead>
+<tbody>
+<tr class="border-t"><td class="p-2">Class name</td><td class="p-2 font-mono">GitHubMcpAgentCoreStack</td><td class="p-2 font-mono text-green-600">YourServiceMcpStack</td></tr>
+<tr class="border-t"><td class="p-2">Context key</td><td class="p-2 font-mono">"github-mcp-agentcore"</td><td class="p-2 font-mono text-green-600">"your-service-mcp-agentcore"</td></tr>
+<tr class="border-t"><td class="p-2">tool_name</td><td class="p-2 font-mono">"github_mcp"</td><td class="p-2 font-mono text-green-600">"your_service_mcp"</td></tr>
+<tr class="border-t"><td class="p-2">Docker path</td><td class="p-2 font-mono">"github-mcp"</td><td class="p-2 font-mono text-green-600">"your-service"</td></tr>
+<tr class="border-t"><td class="p-2">Runtime name</td><td class="p-2 font-mono">"GitHubMCPRuntime"</td><td class="p-2 font-mono text-green-600">"YourServiceMCPRuntime"</td></tr>
+<tr class="border-t"><td class="p-2">SSM params</td><td class="p-2 font-mono">github_token, github_username</td><td class="p-2 font-mono text-green-600">your_api_key</td></tr>
+</tbody></table></div>
+<details class="mt-3"><summary class="text-xs text-blue-600 cursor-pointer font-medium"><span data-lang="en">💡 Methods you copy unchanged (and why they exist)</span><span data-lang="ko">💡 그대로 복사하는 메서드 (존재 이유)</span></summary>
+<div class="mt-2 text-xs text-slate-500 bg-slate-50 rounded p-3">
+<p data-lang="en">• <code>_create_cognito()</code> — Creates OAuth2 User Pool so Gateway can authenticate calls to your MCP server<br/>• <code>_store_cognito_credentials()</code> — Saves client_id/secret to Secrets Manager for orchestrator<br/>• <code>_create_endpoint_url()</code> — URL-encodes the runtime ARN for Gateway target registration<br/>• <code>_create_oauth_provider()</code> — Registers OAuth credentials with AgentCore's identity system</p>
+<p data-lang="ko">• <code>_create_cognito()</code> — Gateway가 MCP 서버 호출 시 인증할 수 있도록 OAuth2 User Pool 생성<br/>• <code>_store_cognito_credentials()</code> — 오케스트레이터용 client_id/secret을 Secrets Manager에 저장<br/>• <code>_create_endpoint_url()</code> — Gateway 타겟 등록을 위해 런타임 ARN을 URL 인코딩<br/>• <code>_create_oauth_provider()</code> — AgentCore의 자격증명 시스템에 OAuth 자격증명 등록</p>
+</div></details>
+</div>
+
+<div class="bg-white rounded-xl border p-5">
+<h3 class="font-bold text-sm mb-3 flex items-center gap-2"><span class="bg-green-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs">3</span> <span data-lang="en">Wire into Gateway + app.py</span><span data-lang="ko">Gateway + app.py 연결</span></h3>
+<div class="code-block"><button onclick="copyCode(this)" class="copy-btn">Copy</button><pre class="bg-slate-900 text-slate-300 p-4 rounded text-xs font-mono leading-relaxed"># 1. agentcore_gateway_stack.py — add constructor parameter
+def __init__(self, ..., your_service_mcp_stack=None, **kwargs):
+    ...
+    if your_service_mcp_stack:
+        self._add_mcp_target("your_service", your_service_mcp_stack)
+
+# 2. app.py — instantiate and connect
+from src.stacks.your_service_mcp_stack import YourServiceMcpStack
+
+your_service_stack = YourServiceMcpStack(
+    app, "AgentCoreWorkshopYourService",
+    description="Your Service MCP Server", env=cdk_env
+)
+your_service_stack.add_dependency(orchestrator_agent_stack)
+gateway_stack.add_dependency(your_service_stack)
+
+# Pass to Gateway constructor:
+gateway_stack = AgentCoreGatewayStack(
+    ..., your_service_mcp_stack=your_service_stack
+)
+
+# 3. cdk.json — add context
+"your-service-mcp-agentcore": { "tool-name": "your_service_mcp" }</pre></div>
+<p class="text-xs text-green-600 font-bold mt-3" data-lang="en">✅ Done! Deploy and the orchestrator auto-discovers your tools via Gateway.</p>
+<p class="text-xs text-green-600 font-bold mt-3" data-lang="ko">✅ 완료! 배포하면 오케스트레이터가 Gateway를 통해 도구를 자동 발견합니다.</p>
+</div>
+</div>
+</section>
+
+<!-- Agent Section -->
+<section class="mb-12" id="add-agent">
+<h2 class="text-xl font-bold mb-2 flex items-center gap-2"><i data-lucide="bot" class="w-5 h-5 text-amber-500"></i> <span data-lang="en">Add Agent (Advanced)</span><span data-lang="ko">Agent 추가 (고급)</span></h2>
+<p class="text-sm text-slate-600 mb-4" data-lang="en">Agents have their own LLM and tools. The orchestrator calls them via HTTP with Cognito authentication.</p>
+<p class="text-sm text-slate-600 mb-4" data-lang="ko">Agent는 자체 LLM과 도구를 보유합니다. 오케스트레이터가 Cognito 인증으로 HTTP를 통해 호출합니다.</p>
+
+<div class="space-y-4">
+<div class="bg-white rounded-xl border p-5">
+<h3 class="font-bold text-sm mb-3 flex items-center gap-2"><span class="bg-amber-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs">1</span> <span data-lang="en">Create Agent Code (clone text2sql pattern)</span><span data-lang="ko">Agent 코드 생성 (text2sql 패턴 복제)</span></h3>
+<pre class="bg-slate-100 p-3 rounded text-xs font-mono mb-2">packages/agentcore-agents/your-agent/
+├── your_agent.py      # BedrockAgentCoreApp + Strands Agent + @tool functions
+├── Dockerfile         # Clone from text2sql-agent/Dockerfile
+└── requirements.txt   # strands-agents, bedrock-agentcore, boto3, your-sdk</pre>
+</div>
+
+<div class="bg-white rounded-xl border p-5">
+<h3 class="font-bold text-sm mb-3 flex items-center gap-2"><span class="bg-amber-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs">2</span> <span data-lang="en">Create CDK Stack (clone text2sql_agent_stack.py)</span><span data-lang="ko">CDK 스택 생성 (text2sql_agent_stack.py 복제)</span></h3>
+<p class="text-xs text-slate-600" data-lang="en">Key difference from MCP: uses <code>ProtocolType.HTTP</code>. Does NOT need endpoint_url or oauth_provider methods.</p>
+<p class="text-xs text-slate-600" data-lang="ko">MCP와의 핵심 차이: <code>ProtocolType.HTTP</code> 사용. endpoint_url이나 oauth_provider 메서드 불필요.</p>
+</div>
+
+<div class="bg-white rounded-xl border p-5">
+<h3 class="font-bold text-sm mb-3 flex items-center gap-2"><span class="bg-amber-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs">3</span> <span data-lang="en">Add invoke function + @tool to orchestrator</span><span data-lang="ko">오케스트레이터에 invoke 함수 + @tool 추가</span></h3>
+<div class="code-block"><button onclick="copyCode(this)" class="copy-btn">Copy</button><pre class="bg-slate-900 text-slate-300 p-4 rounded text-xs font-mono leading-relaxed"># orchestrator_agent.py — add these
+
+def invoke_your_agent(question: str, user_id: str) -> dict:
+    """Invoke your agent via HTTP (same pattern as invoke_text2sql_agent)"""
+    ssm_client = boto3.client("ssm", region_name=AWS_REGION)
+    agent_arn = ssm_client.get_parameter(
+        Name="/your_agent_name/runtime/agent_arn"
+    )["Parameter"]["Value"]
+
+    token_manager = CognitoTokenManager(
+        secret_name="your_agent_name/cognito/credentials"
+    )
+    bearer_token = token_manager.get_fresh_token()
+
+    encoded_arn = agent_arn.replace(":", "%3A").replace("/", "%2F")
+    url = f"https://bedrock-agentcore.{AWS_REGION}.amazonaws.com/runtimes/{encoded_arn}/invocations?qualifier=DEFAULT"
+
+    response = requests.post(url,
+        headers={"authorization": f"Bearer {bearer_token}", "Content-Type": "application/json"},
+        json={"prompt": question, "user_id": user_id}, timeout=180)
+    response.raise_for_status()
+
+    # Parse SSE response
+    full_text = ""
+    for line in response.text.split("\n"):
+        if line.startswith("data: ") and "contentBlockDelta" in line:
+            try:
+                data = json.loads(line[6:])
+                text = data["event"]["contentBlockDelta"]["delta"].get("text", "")
+                full_text += text
+            except: pass
+    return {"response": full_text}
+
+
+@tool
+def your_tool(question: str) -> dict:
+    """Description that helps Claude route queries to this tool.
+    Use for: [describe what kinds of questions this handles]"""
+    return invoke_your_agent(question, f"orch_{uuid.uuid4().hex[:8]}")
+
+
+# In agent_invocation(), add to local_tools:
+local_tools = [query_data, your_tool]</pre></div>
+</div>
+
+<div class="bg-white rounded-xl border p-5">
+<h3 class="font-bold text-sm mb-3 flex items-center gap-2"><span class="bg-amber-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs">4</span> <span data-lang="en">Update prompts.py routing table</span><span data-lang="ko">prompts.py 라우팅 테이블 업데이트</span></h3>
+<div class="code-block"><button onclick="copyCode(this)" class="copy-btn">Copy</button><pre class="bg-slate-900 text-slate-300 p-3 rounded text-xs font-mono"># common/prompts.py — add to routing_rows:
+routing_rows.append("| YOUR_DOMAIN | keywords, that, trigger, this | your_tool |")</pre></div>
+</div>
+</div>
+</section>
+
+<section id="naming"><!-- Naming Convention -->
+<section class="mb-12">
+<h2 class="text-lg font-bold mb-4" data-lang="en">Naming Convention — The One Rule</h2>
+<h2 class="text-lg font-bold mb-4" data-lang="ko">네이밍 규칙 — 하나의 규칙</h2>
+<p class="text-sm text-slate-600 mb-4" data-lang="en"><strong>Everything derives from the directory name.</strong> Hyphens for URLs/AWS resources. Underscores for Python/SSM. PascalCase for CDK classes.</p>
+<p class="text-sm text-slate-600 mb-4" data-lang="ko"><strong>모든 것이 디렉토리명에서 파생됩니다.</strong> URL/AWS 리소스는 하이픈. Python/SSM은 언더스코어. CDK 클래스는 PascalCase.</p>
+
+<div class="bg-white rounded-xl border p-5">
+<p class="text-xs font-bold text-slate-500 uppercase tracking-wide mb-2" data-lang="en">Worked Example: base name = "asana"</p>
+<p class="text-xs font-bold text-slate-500 uppercase tracking-wide mb-2" data-lang="ko">워킹 예제: 기본 이름 = "asana"</p>
+<div class="code-block"><button onclick="copyCode(this)" class="copy-btn">Copy</button><pre class="bg-slate-900 text-green-400 p-4 rounded text-xs font-mono leading-loose">Directory:        asana-mcp                           # kebab-case + "-mcp"
+tool_name:        asana_mcp                           # replace hyphens → underscores
+CDK context key:  "asana-mcp-agentcore"               # directory + "-agentcore"
+Stack class:      AsanaMcpAgentCoreStack              # PascalCase of context key + "Stack"
+Stack ID (app.py): "AgentCoreWorkshopAsanaMcp"         # prefix + PascalCase
+Runtime ID:       "AsanaMCPRuntime"                   # PascalCase
+Cognito domain:   asana-mcp-{account_id}             # directory + account
+SSM path:         /asana_mcp/config/asana_token       # /{tool_name}/config/{key}
+Secret path:      asana_mcp/cognito/credentials       # {tool_name}/cognito/credentials
+Log group:        /aws/bedrock-agentcore/runtimes/asana_mcp  # /{tool_name}</pre></div>
+</div>
+</section>
+
+</section><section id="mistakes"><!-- Common Mistakes -->
+<section class="mb-12">
+<h2 class="text-lg font-bold mb-4" data-lang="en">Common Mistakes</h2>
+<h2 class="text-lg font-bold mb-4" data-lang="ko">흔한 실수</h2>
+
+<div class="space-y-4">
+<div class="bg-white rounded-xl border p-5">
+<h4 class="font-bold text-sm text-red-600 mb-3" data-lang="en">#1: Wrong protocol for MCP Server</h4>
+<h4 class="font-bold text-sm text-red-600 mb-3" data-lang="ko">#1: MCP 서버에 잘못된 프로토콜 사용</h4>
+<div class="grid grid-cols-2 gap-3">
+<div><p class="text-[10px] font-bold text-red-500 mb-1">❌ WRONG</p><pre class="bg-red-50 border border-red-200 p-3 rounded text-xs font-mono">protocol_configuration=
+  agentcore.ProtocolType.HTTP
+# Result: Gateway can't discover tools</pre></div>
+<div><p class="text-[10px] font-bold text-green-500 mb-1">✅ CORRECT</p><pre class="bg-green-50 border border-green-200 p-3 rounded text-xs font-mono">protocol_configuration=
+  agentcore.ProtocolType.MCP
+# Result: Gateway auto-discovers tools</pre></div>
+</div>
+</div>
+
+<div class="bg-white rounded-xl border p-5">
+<h4 class="font-bold text-sm text-red-600 mb-3" data-lang="en">#2: Not URL-encoding ARN when invoking agent</h4>
+<h4 class="font-bold text-sm text-red-600 mb-3" data-lang="ko">#2: 에이전트 호출 시 ARN URL 인코딩 누락</h4>
+<div class="grid grid-cols-2 gap-3">
+<div><p class="text-[10px] font-bold text-red-500 mb-1">❌ WRONG</p><pre class="bg-red-50 border border-red-200 p-3 rounded text-xs font-mono">url = f".../runtimes/{arn}/invocations"
+# Colons and slashes break the URL
+# → HTTP 404</pre></div>
+<div><p class="text-[10px] font-bold text-green-500 mb-1">✅ CORRECT</p><pre class="bg-green-50 border border-green-200 p-3 rounded text-xs font-mono">encoded = arn.replace(":", "%3A")
+              .replace("/", "%2F")
+url = f".../runtimes/{encoded}/invocations"</pre></div>
+</div>
+</div>
+
+<div class="bg-white rounded-xl border p-5">
+<h4 class="font-bold text-sm text-red-600 mb-3" data-lang="en">#3: Forgetting TOOL_NAME environment variable in CDK</h4>
+<h4 class="font-bold text-sm text-red-600 mb-3" data-lang="ko">#3: CDK에서 TOOL_NAME 환경변수 누락</h4>
+<p class="text-xs text-slate-600 mb-2" data-lang="en">Without <code>TOOL_NAME</code>, your server looks for SSM params at <code>/default/config/...</code> instead of <code>/your_service_mcp/config/...</code>. Result: API keys not found, tools fail silently.</p>
+<p class="text-xs text-slate-600 mb-2" data-lang="ko"><code>TOOL_NAME</code> 없으면 서버가 <code>/your_service_mcp/config/...</code> 대신 <code>/default/config/...</code>에서 SSM 파라미터를 찾습니다. 결과: API 키를 못 찾아 도구가 조용히 실패합니다.</p>
+<pre class="bg-slate-100 p-3 rounded text-xs font-mono">environment_variables={
+    "TOOL_NAME": self.tool_name,  # ← MUST include
+    "AWS_REGION": self.region,
+}</pre>
+</div>
+
+<div class="bg-white rounded-xl border p-5">
+<h4 class="font-bold text-sm text-red-600 mb-3" data-lang="en">#4: MCP stack created but not passed to Gateway</h4>
+<h4 class="font-bold text-sm text-red-600 mb-3" data-lang="ko">#4: MCP 스택은 생성했지만 Gateway에 전달하지 않음</h4>
+<p class="text-xs text-slate-600" data-lang="en">Stack deploys successfully, but orchestrator never sees your tools because Gateway doesn't know about the new MCP target. Always add <code>your_mcp_stack</code> as a parameter to <code>AgentCoreGatewayStack</code>.</p>
+<p class="text-xs text-slate-600" data-lang="ko">스택은 정상 배포되지만 Gateway가 새 MCP 타겟을 모르기 때문에 오케스트레이터가 도구를 보지 못합니다. 항상 <code>your_mcp_stack</code>을 <code>AgentCoreGatewayStack</code>의 파라미터로 전달하세요.</p>
+</div>
+</div>
+</section>
+
+</section><section id="samples"><!-- Sample Code -->
+<section class="mb-12">
+<h2 class="text-lg font-bold mb-4" data-lang="en">Sample Code Reference</h2>
+<h2 class="text-lg font-bold mb-4" data-lang="ko">샘플 코드 참조</h2>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="bg-white rounded-xl border p-5">
+<div class="flex items-center gap-3 mb-3"><i data-lucide="database" class="w-6 h-6 text-amber-500"></i><h3 class="font-bold">RDS Text2SQL Agent</h3></div>
+<p class="text-xs text-slate-400 font-mono mb-2">samples/rds-text2sql-agent/</p>
+<p class="text-xs text-slate-600 mb-3" data-lang="en">Complete Strands Agent connecting to Amazon RDS (PostgreSQL). Converts natural language to SQL via Claude, executes against database, returns structured results.</p>
+<p class="text-xs text-slate-600 mb-3" data-lang="ko">Amazon RDS(PostgreSQL)에 연결하는 완전한 Strands Agent. Claude로 자연어를 SQL로 변환, 데이터베이스에서 실행, 구조화된 결과 반환.</p>
+<div class="text-[11px] space-y-1 text-slate-500">
+<p><strong data-lang="en">Key functions:</strong><strong data-lang="ko">핵심 함수:</strong></p>
+<p>• <code>get_db_connection()</code> — Secrets Manager credentials</p>
+<p>• <code>get_schema()</code> — information_schema introspection</p>
+<p>• <code>query_rds_database()</code> — NL→SQL→Execute (@tool)</p>
+<p>• <code>list_rds_tables()</code> — table discovery (@tool)</p>
+</div>
+<p class="text-[10px] text-amber-600 mt-2" data-lang="en">For MySQL: change psycopg2→mysql-connector-python, port 5432→3306</p>
+<p class="text-[10px] text-amber-600 mt-2" data-lang="ko">MySQL용: psycopg2→mysql-connector-python, 포트 5432→3306 변경</p>
+</div>
+
+<div class="bg-white rounded-xl border p-5">
+<div class="flex items-center gap-3 mb-3"><i data-lucide="check-square" class="w-6 h-6 text-green-500"></i><h3 class="font-bold">Asana MCP Server</h3></div>
+<p class="text-xs text-slate-400 font-mono mb-2">samples/asana-mcp-server/</p>
+<p class="text-xs text-slate-600 mb-3" data-lang="en">FastMCP server with 5 tools for Asana project management. Uses Bearer token auth from SSM. Shows how the orchestrator chains tools (list→find→create).</p>
+<p class="text-xs text-slate-600 mb-3" data-lang="ko">Asana 프로젝트 관리를 위한 5개 도구가 있는 FastMCP 서버. SSM의 Bearer 토큰 인증 사용. 오케스트레이터가 도구를 체이닝하는 방법 시연(목록→찾기→생성).</p>
+<div class="text-[11px] space-y-1 text-slate-500">
+<p><strong data-lang="en">Tools provided:</strong><strong data-lang="ko">제공 도구:</strong></p>
+<p>• <code>list_workspaces()</code></p>
+<p>• <code>list_projects(workspace_gid)</code></p>
+<p>• <code>search_tasks(workspace_gid, query)</code></p>
+<p>• <code>get_task(task_gid)</code></p>
+<p>• <code>create_task(project_gid, name, notes, due_on)</code></p>
+</div>
+<p class="text-[10px] text-green-600 mt-2" data-lang="en">No orchestrator code change needed — Gateway auto-discovers all 5 tools.</p>
+<p class="text-[10px] text-green-600 mt-2" data-lang="ko">오케스트레이터 코드 변경 불필요 — Gateway가 5개 도구를 자동 발견.</p>
+</div>
+</div>
+</section>
+
+<!-- DB Engine Change -->
+<section class="mb-12">
+<h2 class="text-lg font-bold mb-4" data-lang="en">Change Database Engine (Text2SQL)</h2>
+<h2 class="text-lg font-bold mb-4" data-lang="ko">DB 엔진 변경 (Text2SQL)</h2>
+
+<p class="text-sm text-slate-600 mb-4" data-lang="en">The Text2SQL Agent uses <strong>Aurora PostgreSQL</strong> + <strong>SQLAlchemy</strong>. Changing the DB engine only requires modifying the connection URL — the agent code stays the same.</p>
+<p class="text-sm text-slate-600 mb-4" data-lang="ko">Text2SQL Agent는 <strong>Aurora PostgreSQL</strong> + <strong>SQLAlchemy</strong>를 사용합니다. DB 엔진 변경은 연결 URL만 수정하면 됩니다 — 에이전트 코드는 동일합니다.</p>
+
+<div class="grid md:grid-cols-3 gap-4">
+<div class="bg-white rounded-xl border p-4">
+<h3 class="font-bold text-sm mb-2" data-lang="en">PostgreSQL (Default)</h3>
+<h3 class="font-bold text-sm mb-2" data-lang="ko">PostgreSQL (기본값)</h3>
+<code class="text-xs text-blue-600">postgresql+psycopg2://</code>
+<p class="text-xs text-slate-500 mt-2" data-lang="en">Aurora Serverless v2, ~$43/mo idle</p>
+<p class="text-xs text-slate-500 mt-2" data-lang="ko">Aurora Serverless v2, 유휴 시 ~$43/월</p>
+</div>
+<div class="bg-white rounded-xl border p-4">
+<h3 class="font-bold text-sm mb-2">MySQL</h3>
+<code class="text-xs text-green-600">mysql+pymysql://</code>
+<p class="text-xs text-slate-500 mt-2" data-lang="en">Change: requirements.txt + DB_ENGINE env + init SQL syntax</p>
+<p class="text-xs text-slate-500 mt-2" data-lang="ko">변경: requirements.txt + DB_ENGINE 환경변수 + 초기화 SQL 문법</p>
+</div>
+<div class="bg-white rounded-xl border p-4">
+<h3 class="font-bold text-sm mb-2" data-lang="en">External DB</h3>
+<h3 class="font-bold text-sm mb-2" data-lang="ko">외부 DB 연결</h3>
+<code class="text-xs text-amber-600">SSM 4 params</code>
+<p class="text-xs text-slate-500 mt-2" data-lang="en">Change SSM: db_host, db_port, db_name, db_secret_arn</p>
+<p class="text-xs text-slate-500 mt-2" data-lang="ko">SSM 변경: db_host, db_port, db_name, db_secret_arn</p>
+</div>
+</div>
+
+<div class="bg-slate-50 rounded-lg p-4 mt-4 text-xs text-slate-600">
+<p data-lang="en"><strong>Athena version:</strong> The previous Athena-based Text2SQL is preserved in <code>samples/athena-text2sql-agent/</code>. See its README for restore instructions.</p>
+<p data-lang="ko"><strong>Athena 버전:</strong> 이전 Athena 기반 Text2SQL은 <code>samples/athena-text2sql-agent/</code>에 보존되어 있습니다. 복원 방법은 README를 참고하세요.</p>
+</div>
+</section>
+
+<div class="flex justify-between items-center pt-6 border-t">
+<a href="deploy.html" class="text-sm text-slate-500 hover:text-blue-600">← <span data-lang="en">Deploy</span><span data-lang="ko">배포</span></a>
+<a href="troubleshooting.html" class="text-sm text-blue-600 font-medium hover:text-blue-800"><span data-lang="en">Troubleshooting</span><span data-lang="ko">문제 해결</span> →</a>
+</div>
+</main>
+
+<script>
+lucide.createIcons();
+mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+function setLang(l){document.documentElement.lang=l;localStorage.setItem('guide-lang',l);document.getElementById('btn-en').className=l==='en'?'px-2 py-0.5 text-xs rounded bg-blue-100 text-blue-700 font-medium':'px-2 py-0.5 text-xs rounded text-slate-500 hover:bg-slate-100 font-medium';document.getElementById('btn-ko').className=l==='ko'?'px-2 py-0.5 text-xs rounded bg-blue-100 text-blue-700 font-medium':'px-2 py-0.5 text-xs rounded text-slate-500 hover:bg-slate-100 font-medium';}
+function copyCode(btn){const pre=btn.closest('.code-block').querySelector('pre');navigator.clipboard.writeText(pre.textContent);btn.textContent='Copied!';setTimeout(()=>btn.textContent='Copy',2000);}
+const savedLang=localStorage.getItem('guide-lang');if(savedLang)setLang(savedLang);
+</script>
+<script src="nav.js"></script>
+</body>
+</html>

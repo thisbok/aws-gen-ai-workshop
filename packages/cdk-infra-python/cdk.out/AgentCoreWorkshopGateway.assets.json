@@ -1,0 +1,21 @@
+{
+  "version": "48.0.0",
+  "files": {
+    "568926798682ae5b09b429e6d66cba7582ac6d303cbfd50b9a5b20c50cbed007": {
+      "displayName": "AgentCoreWorkshopGateway Template",
+      "source": {
+        "path": "AgentCoreWorkshopGateway.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "430960587937-ap-northeast-2-d87de5a8": {
+          "bucketName": "cdk-hnb659fds-assets-430960587937-ap-northeast-2",
+          "objectKey": "568926798682ae5b09b429e6d66cba7582ac6d303cbfd50b9a5b20c50cbed007.json",
+          "region": "ap-northeast-2",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::430960587937:role/cdk-hnb659fds-file-publishing-role-430960587937-ap-northeast-2"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

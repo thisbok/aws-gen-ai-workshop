@@ -1,0 +1,1 @@
+{"region":"ap-northeast-2","agentArn":<<marker:0xbaba:0>>,"cognitoSecret":"orchestrator_agent/cognito/credentials","documentBucket":"","appTitle":"AI Workshop","appSubtitle":"Multi-Agent Orchestrator","cognito":{"userPoolId":<<marker:0xbaba:1>>,"clientId":<<marker:0xbaba:2>>,"identityPoolId":""}}

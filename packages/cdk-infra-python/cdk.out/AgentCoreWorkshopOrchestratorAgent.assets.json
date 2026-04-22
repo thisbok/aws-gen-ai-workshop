@@ -1,0 +1,52 @@
+{
+  "version": "48.0.0",
+  "files": {
+    "bdc104ed9cab1b5b6421713c8155f0b753380595356f710400609664d3635eca": {
+      "displayName": "UpdateSecretProvider/framework-onEvent/Code",
+      "source": {
+        "path": "asset.bdc104ed9cab1b5b6421713c8155f0b753380595356f710400609664d3635eca",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "430960587937-ap-northeast-2-d1ea1eb8": {
+          "bucketName": "cdk-hnb659fds-assets-430960587937-ap-northeast-2",
+          "objectKey": "bdc104ed9cab1b5b6421713c8155f0b753380595356f710400609664d3635eca.zip",
+          "region": "ap-northeast-2",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::430960587937:role/cdk-hnb659fds-file-publishing-role-430960587937-ap-northeast-2"
+        }
+      }
+    },
+    "9601c7d7c6a61421562f45ea0d9d598a8a7e2208967fd962d5106f9488f64696": {
+      "displayName": "AgentCoreWorkshopOrchestratorAgent Template",
+      "source": {
+        "path": "AgentCoreWorkshopOrchestratorAgent.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "430960587937-ap-northeast-2-6753aada": {
+          "bucketName": "cdk-hnb659fds-assets-430960587937-ap-northeast-2",
+          "objectKey": "9601c7d7c6a61421562f45ea0d9d598a8a7e2208967fd962d5106f9488f64696.json",
+          "region": "ap-northeast-2",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::430960587937:role/cdk-hnb659fds-file-publishing-role-430960587937-ap-northeast-2"
+        }
+      }
+    }
+  },
+  "dockerImages": {
+    "663766a2f9231537b73f74764fd4bea4658b1ce2f1d025af5f3addd6c38059e6": {
+      "displayName": "OrchestratorAgentRuntime/AgentRuntimeArtifact6c60dbaf8e219ec0a3dec7a260099b09",
+      "source": {
+        "directory": "asset.663766a2f9231537b73f74764fd4bea4658b1ce2f1d025af5f3addd6c38059e6",
+        "platform": "linux/arm64"
+      },
+      "destinations": {
+        "430960587937-ap-northeast-2-276cd632": {
+          "repositoryName": "cdk-hnb659fds-container-assets-430960587937-ap-northeast-2",
+          "imageTag": "663766a2f9231537b73f74764fd4bea4658b1ce2f1d025af5f3addd6c38059e6",
+          "region": "ap-northeast-2",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::430960587937:role/cdk-hnb659fds-image-publishing-role-430960587937-ap-northeast-2"
+        }
+      }
+    }
+  }
+}

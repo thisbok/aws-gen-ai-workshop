@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prerequisites — AgentCore Workshop</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body class="bg-gray-50 text-gray-900">
+<nav class="bg-white border-b sticky top-0 z-40 shadow-sm">
+<div class="max-w-5xl mx-auto px-6 flex items-center justify-between h-12">
+<div class="flex items-center gap-4"><a href="index.html" class="flex items-center gap-2 text-sm text-slate-600 hover:text-blue-600"><i data-lucide="arrow-left" class="w-4 h-4"></i><span data-lang="en">Home</span><span data-lang="ko">홈</span></a><span class="text-slate-300">|</span><span class="text-sm font-bold" data-lang="en">Prerequisites</span><span class="text-sm font-bold" data-lang="ko">사전 준비</span></div>
+<div class="flex gap-2"><button onclick="setLang('en')" id="btn-en" class="px-2 py-0.5 text-xs rounded bg-blue-100 text-blue-700 font-medium">EN</button><button onclick="setLang('ko')" id="btn-ko" class="px-2 py-0.5 text-xs rounded text-slate-500 hover:bg-slate-100 font-medium">KO</button></div>
+</div>
+</nav>
+
+<main class="max-w-5xl mx-auto px-6 py-8">
+<h1 class="text-2xl font-bold mb-2" data-lang="en">Environment Setup</h1>
+<h1 class="text-2xl font-bold mb-2" data-lang="ko">환경 구성</h1>
+<p class="text-sm text-slate-600 mb-6" data-lang="en">Install these 6 tools before running the deploy script. The script will verify them automatically.</p>
+<p class="text-sm text-slate-600 mb-6" data-lang="ko">배포 스크립트 실행 전에 이 6가지 도구를 설치하세요. 스크립트가 자동으로 확인합니다.</p>
+
+<!-- CPU Architecture Info -->
+<div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6">
+<div class="flex items-start gap-3">
+<i data-lucide="cpu" class="w-5 h-5 text-blue-600 mt-0.5 shrink-0"></i>
+<div>
+<p class="font-semibold text-sm text-blue-800" data-lang="en">CPU Architecture Auto-Detection</p>
+<p class="font-semibold text-sm text-blue-800" data-lang="ko">CPU 아키텍처 자동 감지</p>
+<p class="text-xs text-blue-700 mt-1" data-lang="en">The deploy script automatically detects your CPU and sets <code>DOCKER_PLATFORM</code> accordingly:<br/><strong>Intel/AMD</strong> (most Windows PCs, older Macs) → <code>amd64</code> (native Docker build)<br/><strong>Apple Silicon / Snapdragon</strong> (M1-M4 Mac, ARM Windows) → <code>arm64</code> (native Docker build)<br/>No manual configuration needed. No QEMU emulation.</p>
+<p class="text-xs text-blue-700 mt-1" data-lang="ko">배포 스크립트가 CPU를 자동 감지하여 <code>DOCKER_PLATFORM</code>을 설정합니다:<br/><strong>Intel/AMD</strong> (대부분의 Windows PC, 구형 Mac) → <code>amd64</code> (네이티브 Docker 빌드)<br/><strong>Apple Silicon / Snapdragon</strong> (M1-M4 Mac, ARM Windows) → <code>arm64</code> (네이티브 Docker 빌드)<br/>수동 설정 불필요. QEMU 에뮬레이션 없음.</p>
+</div>
+</div>
+</div>
+
+<!-- OS Tabs -->
+<div class="mb-8">
+<div class="flex border-b mb-4">
+<button onclick="showOS('win')" id="tab-win" class="px-4 py-2 text-sm font-medium border-b-2 border-blue-600 text-blue-600">Windows</button>
+<button onclick="showOS('mac')" id="tab-mac" class="px-4 py-2 text-sm font-medium text-slate-500 hover:text-slate-700">macOS</button>
+<button onclick="showOS('linux')" id="tab-linux" class="px-4 py-2 text-sm font-medium text-slate-500 hover:text-slate-700">Linux</button>
+</div>
+
+<!-- WINDOWS -->
+<div id="win"></div><div id="os-win" class="os-content">
+<div class="bg-green-50 border border-green-200 rounded-lg p-3 mb-4 flex items-start gap-2">
+<i data-lucide="check-circle" class="w-4 h-4 text-green-600 mt-0.5 shrink-0"></i>
+<div>
+<p class="text-xs font-semibold text-green-800" data-lang="en">WSL is NOT required. All tools run natively on Windows.</p>
+<p class="text-xs font-semibold text-green-800" data-lang="ko">WSL이 필요하지 않습니다. 모든 도구가 Windows에서 네이티브로 실행됩니다.</p>
+</div>
+</div>
+
+<div class="space-y-4">
+<div class="bg-white rounded-xl border p-5">
+<div class="flex items-center gap-3 mb-3"><span class="bg-blue-600 text-white rounded-full w-7 h-7 flex items-center justify-center text-xs font-bold">1</span><h3 class="font-bold">Python 3.10+</h3></div>
+<p class="text-sm text-slate-600 mb-3" data-lang="en">Download the latest Python 3 from <a href="https://python.org/downloads" class="text-blue-600 underline font-medium">python.org/downloads</a>.</p>
+<p class="text-sm text-slate-600 mb-3" data-lang="ko"><a href="https://python.org/downloads" class="text-blue-600 underline font-medium">python.org/downloads</a>에서 최신 Python 3 다운로드.</p>
+<div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-3">
+<p class="text-xs text-yellow-800 font-semibold" data-lang="en">⚠️ IMPORTANT: Check "Add Python to PATH" on the first screen of the installer. If you miss this, Python won't be accessible from the command prompt.</p>
+<p class="text-xs text-yellow-800 font-semibold" data-lang="ko">⚠️ 중요: 인스톨러 첫 화면에서 "Add Python to PATH"를 반드시 체크하세요. 놓치면 명령 프롬프트에서 Python에 접근할 수 없습니다.</p>
+</div>
+<div class="code-block"><button onclick="copyCode(this)" class="copy-btn">Copy</button><pre class="bg-slate-900 text-green-400 p-3 rounded text-sm font-mono">python --version
+pip --version</pre></div>
+</div>
+
+<div class="bg-white rounded-xl border p-5">
+<div class="flex items-center gap-3 mb-3"><span class="bg-blue-600 text-white rounded-full w-7 h-7 flex items-center justify-center text-xs font-bold">2</span><h3 class="font-bold">Node.js 20+ LTS</h3></div>
+<p class="text-sm text-slate-600 mb-3" data-lang="en">Download the LTS (Long Term Support) version from <a href="https://nodejs.org" class="text-blue-600 underline font-medium">nodejs.org</a>. Then install pnpm and AWS CDK globally:</p>
+<p class="text-sm text-slate-600 mb-3" data-lang="ko"><a href="https://nodejs.org" class="text-blue-600 underline font-medium">nodejs.org</a>에서 LTS(장기 지원) 버전 다운로드. 그 후 pnpm과 AWS CDK를 전역 설치:</p>
+<div class="code-block"><button onclick="copyCode(this)" class="copy-btn">Copy</button><pre class="bg-slate-900 text-green-400 p-3 rounded text-sm font-mono">node --version
+npm install -g pnpm
+npm install -g aws-cdk
+pnpm --version
+cdk --version</pre></div>
+</div>
+
+<div class="bg-white rounded-xl border p-5">
+<div class="flex items-center gap-3 mb-3"><span class="bg-blue-600 text-white rounded-full w-7 h-7 flex items-center justify-center text-xs font-bold">3</span><h3 class="font-bold">AWS CLI v2</h3></div>
+<p class="text-sm text-slate-600 mb-3" data-lang="en">Download the MSI installer from <a href="https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html" class="text-blue-600 underline font-medium">AWS documentation</a>. After installation, configure your profile:</p>
+<p class="text-sm text-slate-600 mb-3" data-lang="ko"><a href="https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html" class="text-blue-600 underline font-medium">AWS 문서</a>에서 MSI 인스톨러 다운로드. 설치 후 프로필 설정:</p>
+<div class="code-block"><button onclick="copyCode(this)" class="copy-btn">Copy</button><pre class="bg-slate-900 text-green-400 p-3 rounded text-sm font-mono">aws --version
+aws configure --profile YOUR_PROFILE_NAME</pre></div>
+<p class="text-xs text-slate-500 mt-2" data-lang="en">You'll need: AWS Access Key ID, Secret Access Key, and region (e.g., <code>ap-northeast-2</code>).</p>
+<p class="text-xs text-slate-500 mt-2" data-lang="ko">필요한 정보: AWS Access Key ID, Secret Access Key, 리전 (예: <code>ap-northeast-2</code>).</p>
+</div>
+
+<div class="bg-white rounded-xl border p-5">
+<div class="flex items-center gap-3 mb-3"><span class="bg-blue-600 text-white rounded-full w-7 h-7 flex items-center justify-center text-xs font-bold">4</span><h3 class="font-bold">Docker Desktop</h3></div>
+<p class="text-sm text-slate-600 mb-3" data-lang="en">Download from <a href="https://docker.com/products/docker-desktop" class="text-blue-600 underline font-medium">docker.com</a>. Install with default settings. Docker Desktop automatically installs the WSL2 backend it needs — you don't need to configure WSL yourself.</p>
+<p class="text-sm text-slate-600 mb-3" data-lang="ko"><a href="https://docker.com/products/docker-desktop" class="text-blue-600 underline font-medium">docker.com</a>에서 다운로드. 기본 설정으로 설치. Docker Desktop이 필요한 WSL2 백엔드를 자동 설치합니다 — WSL을 직접 설정할 필요 없습니다.</p>
+<div class="bg-red-50 border border-red-200 rounded-lg p-3 mb-3">
+<p class="text-xs text-red-800 font-semibold" data-lang="en">🐳 Docker Desktop must be RUNNING before you deploy. Look for the whale icon in your system tray. If it says "Docker Desktop is starting...", wait until it says "Docker Desktop is running".</p>
+<p class="text-xs text-red-800 font-semibold" data-lang="ko">🐳 배포 전에 Docker Desktop이 실행 중이어야 합니다. 시스템 트레이에서 고래 아이콘을 확인하세요. "Docker Desktop is starting..."이면 "Docker Desktop is running"이 될 때까지 기다리세요.</p>
+</div>
+<div class="code-block"><button onclick="copyCode(this)" class="copy-btn">Copy</button><pre class="bg-slate-900 text-green-400 p-3 rounded text-sm font-mono">docker info</pre></div>
+
+<div class="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-3">
+<p class="text-xs font-semibold text-blue-800 mb-1" data-lang="en">🔧 ARM64 Cross-Platform Build (automatic)</p>
+<p class="text-xs font-semibold text-blue-800 mb-1" data-lang="ko">🔧 ARM64 크로스 플랫폼 빌드 (자동)</p>
+<p class="text-xs text-blue-700" data-lang="en">AgentCore requires ARM64 container images. On Intel/AMD Windows PCs, Docker Desktop uses <strong>buildx + QEMU emulation</strong> to build ARM64 images. The deploy script checks this automatically and installs QEMU if missing. First build takes ~10-15 min (emulation), subsequent builds use cache (~3-5 min).</p>
+<p class="text-xs text-blue-700" data-lang="ko">AgentCore는 ARM64 컨테이너 이미지를 요구합니다. Intel/AMD Windows PC에서 Docker Desktop이 <strong>buildx + QEMU 에뮬레이션</strong>으로 ARM64 이미지를 빌드합니다. 배포 스크립트가 자동으로 확인하고 QEMU가 없으면 설치합니다. 첫 빌드 ~10-15분(에뮬레이션), 이후 캐시 사용 (~3-5분).</p>
+<div class="code-block mt-2"><button onclick="copyCode(this)" class="copy-btn">Copy</button><pre class="bg-slate-900 text-green-400 p-2 rounded text-xs font-mono">REM Verify ARM64 support (should show linux/arm64 in PLATFORMS)
+docker buildx ls</pre></div>
+</div>
+
+<details class="mt-3 border border-amber-200 rounded-lg overflow-hidden">
+<summary class="bg-amber-50 p-3 text-xs font-semibold text-amber-800 cursor-pointer">
+<span data-lang="en">⚠️ If ARM64 build fails — manual troubleshooting</span>
+<span data-lang="ko">⚠️ ARM64 빌드 실패 시 — 수동 해결 방법</span>
+</summary>
+<div class="p-3 text-xs text-slate-600 space-y-3">
+
+<div>
+<p class="font-semibold mb-1" data-lang="en">Problem 1: "docker buildx" not found</p>
+<p class="font-semibold mb-1" data-lang="ko">문제 1: "docker buildx"를 찾을 수 없음</p>
+<p data-lang="en">Docker Desktop version is too old. Update Docker Desktop to the latest version from <a href="https://docker.com/products/docker-desktop" class="text-blue-600 underline">docker.com</a>. Buildx is included by default since Docker Desktop 4.x.</p>
+<p data-lang="ko">Docker Desktop 버전이 너무 오래되었습니다. <a href="https://docker.com/products/docker-desktop" class="text-blue-600 underline">docker.com</a>에서 최신 Docker Desktop으로 업데이트하세요. Docker Desktop 4.x부터 buildx가 기본 포함됩니다.</p>
+</div>
+
+<div>
+<p class="font-semibold mb-1" data-lang="en">Problem 2: "docker buildx ls" shows no linux/arm64</p>
+<p class="font-semibold mb-1" data-lang="ko">문제 2: "docker buildx ls"에 linux/arm64가 없음</p>
+<p data-lang="en">QEMU ARM64 emulation is not registered. Run this command manually:</p>
+<p data-lang="ko">QEMU ARM64 에뮬레이션이 등록되지 않았습니다. 이 명령을 수동 실행:</p>
+<div class="code-block"><button onclick="copyCode(this)" class="copy-btn">Copy</button><pre class="bg-slate-900 text-green-400 p-2 rounded font-mono">docker run --privileged --rm tonistiigi/binfmt --install arm64</pre></div>
+<p class="mt-1" data-lang="en">Then verify with <code>docker buildx ls</code> — linux/arm64 should appear.</p>
+<p class="mt-1" data-lang="ko">그 후 <code>docker buildx ls</code>로 확인 — linux/arm64가 나타나야 합니다.</p>
+</div>
+
+<div>
+<p class="font-semibold mb-1" data-lang="en">Problem 3: QEMU install fails ("permission denied" or "--privileged" error)</p>
+<p class="font-semibold mb-1" data-lang="ko">문제 3: QEMU 설치 실패 ("permission denied" 또는 "--privileged" 에러)</p>
+<p data-lang="en">Run Command Prompt <strong>as Administrator</strong> (right-click → "Run as administrator"), then retry the command above. If using corporate-managed Docker, contact your IT admin — <code>--privileged</code> may be restricted by policy.</p>
+<p data-lang="ko">명령 프롬프트를 <strong>관리자 권한으로 실행</strong> (우클릭 → "관리자 권한으로 실행") 후 위 명령을 다시 시도하세요. 기업 관리 Docker를 사용하는 경우 IT 관리자에게 문의하세요 — <code>--privileged</code>가 정책으로 제한될 수 있습니다.</p>
+</div>
+
+<div>
+<p class="font-semibold mb-1" data-lang="en">Problem 4: Build hangs or is extremely slow (30+ minutes)</p>
+<p class="font-semibold mb-1" data-lang="ko">문제 4: 빌드가 멈추거나 매우 느림 (30분 이상)</p>
+<p data-lang="en">QEMU emulation is inherently slower than native builds. Tips to improve:</p>
+<p data-lang="ko">QEMU 에뮬레이션은 네이티브 빌드보다 본질적으로 느립니다. 개선 팁:</p>
+<ul class="list-disc pl-4 mt-1 space-y-0.5">
+<li data-lang="en">Increase Docker Desktop memory: Settings → Resources → Memory → set to 8GB+</li>
+<li data-lang="ko">Docker Desktop 메모리 증가: Settings → Resources → Memory → 8GB 이상 설정</li>
+<li data-lang="en">Close other applications during build</li>
+<li data-lang="ko">빌드 중 다른 애플리케이션 종료</li>
+<li data-lang="en">After first build, subsequent builds use Docker cache and are much faster (3-5 min)</li>
+<li data-lang="ko">첫 빌드 후 이후 빌드는 Docker 캐시를 사용하여 훨씬 빠릅니다 (3-5분)</li>
+</ul>
+</div>
+
+<div>
+<p class="font-semibold mb-1" data-lang="en">Problem 5: "exec format error" at runtime after successful build</p>
+<p class="font-semibold mb-1" data-lang="ko">문제 5: 빌드 성공 후 런타임에서 "exec format error"</p>
+<p data-lang="en">The Docker image was built for the wrong architecture. Verify with:</p>
+<p data-lang="ko">Docker 이미지가 잘못된 아키텍처로 빌드되었습니다. 확인:</p>
+<div class="code-block"><button onclick="copyCode(this)" class="copy-btn">Copy</button><pre class="bg-slate-900 text-green-400 p-2 rounded font-mono">docker inspect --format='{{.Architecture}}' IMAGE_ID</pre></div>
+<p class="mt-1" data-lang="en">Should show <code>arm64</code>. If it shows <code>amd64</code>, clear Docker build cache and rebuild:</p>
+<p class="mt-1" data-lang="ko"><code>arm64</code>가 나와야 합니다. <code>amd64</code>가 나오면 Docker 빌드 캐시를 삭제하고 재빌드:</p>
+<div class="code-block"><button onclick="copyCode(this)" class="copy-btn">Copy</button><pre class="bg-slate-900 text-green-400 p-2 rounded font-mono">docker builder prune -a -f
+REM Then re-run deploy.bat</pre></div>
+</div>
+
+</div>
+</details>
+</div>
+</div>
+</div>
+
+<!-- MACOS -->
+<div id="mac"></div><div id="os-mac" class="os-content" style="display:none">
+<div class="space-y-4">
+<div class="bg-white rounded-xl border p-5">
+<h3 class="font-bold mb-3" data-lang="en">All-in-one installation (Homebrew)</h3>
+<h3 class="font-bold mb-3" data-lang="ko">일괄 설치 (Homebrew)</h3>
+<div class="code-block"><button onclick="copyCode(this)" class="copy-btn">Copy</button><pre class="bg-slate-900 text-green-400 p-4 rounded text-sm font-mono leading-loose"># Install Homebrew (if not installed)
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+# Python 3.10+ via pyenv (recommended for version management)
+brew install pyenv
+pyenv install 3.13
+pyenv global 3.13
+
+# Node.js + package managers + CDK
+brew install node
+npm install -g pnpm aws-cdk
+
+# AWS CLI
+brew install awscli
+aws configure --profile YOUR_PROFILE_NAME
+
+# Docker Desktop
+# Download from: https://docker.com/products/docker-desktop</pre></div>
+<p class="text-xs text-slate-500 mt-2" data-lang="en">On macOS, use <code>python3</code> instead of <code>python</code>. The deploy script handles this automatically.</p>
+<p class="text-xs text-slate-500 mt-2" data-lang="ko">macOS에서는 <code>python</code> 대신 <code>python3</code>을 사용합니다. 배포 스크립트가 자동 처리합니다.</p>
+</div>
+</div>
+</div>
+
+<!-- LINUX -->
+<div id="linux"></div><div id="os-linux" class="os-content" style="display:none">
+<div class="bg-white rounded-xl border p-5">
+<h3 class="font-bold mb-3">Ubuntu / Debian</h3>
+<div class="code-block"><button onclick="copyCode(this)" class="copy-btn">Copy</button><pre class="bg-slate-900 text-green-400 p-4 rounded text-sm font-mono leading-loose"># Python 3.10+
+sudo apt update && sudo apt install -y python3 python3-venv python3-pip
+
+# Node.js 20 LTS
+curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+sudo apt install -y nodejs
+npm install -g pnpm aws-cdk
+
+# AWS CLI v2
+curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o awscli.zip
+unzip awscli.zip && sudo ./aws/install
+aws configure --profile YOUR_PROFILE_NAME
+
+# Docker
+curl -fsSL https://get.docker.com | sh
+sudo usermod -aG docker $USER
+# ⚠️ Log out and back in for group change to take effect</pre></div>
+</div>
+</div>
+</div>
+
+<!-- Verification -->
+<div class="bg-white rounded-xl border p-5 mt-6">
+<h2 class="font-bold text-lg mb-3" data-lang="en">Verify All Installations</h2>
+<h2 class="font-bold text-lg mb-3" data-lang="ko">전체 설치 확인</h2>
+<p class="text-sm text-slate-600 mb-3" data-lang="en">Run this command. All lines should return version numbers without errors:</p>
+<p class="text-sm text-slate-600 mb-3" data-lang="ko">이 명령을 실행하세요. 모든 줄이 에러 없이 버전 번호를 반환해야 합니다:</p>
+<div class="code-block"><button onclick="copyCode(this)" class="copy-btn">Copy</button><pre class="bg-slate-900 text-green-400 p-4 rounded text-sm font-mono leading-loose">python --version       # 3.10+ (macOS/Linux: python3 --version)
+node --version         # v20+
+pnpm --version         # 8+
+aws --version          # aws-cli/2.x
+cdk --version          # 2.231.0+
+docker info            # Server: Docker Desktop (engine running)</pre></div>
+</div>
+
+<!-- Next -->
+<div class="flex justify-between items-center pt-6 mt-8 border-t">
+<a href="index.html" class="text-sm text-slate-500 hover:text-blue-600">← <span data-lang="en">Home</span><span data-lang="ko">홈</span></a>
+<a href="deploy.html" class="text-sm text-blue-600 font-medium hover:text-blue-800"><span data-lang="en">Deploy</span><span data-lang="ko">배포</span> →</a>
+</div>
+</main>
+
+<script>
+lucide.createIcons();
+function setLang(l){document.documentElement.lang=l;localStorage.setItem('guide-lang',l);document.getElementById('btn-en').className=l==='en'?'px-2 py-0.5 text-xs rounded bg-blue-100 text-blue-700 font-medium':'px-2 py-0.5 text-xs rounded text-slate-500 hover:bg-slate-100 font-medium';document.getElementById('btn-ko').className=l==='ko'?'px-2 py-0.5 text-xs rounded bg-blue-100 text-blue-700 font-medium':'px-2 py-0.5 text-xs rounded text-slate-500 hover:bg-slate-100 font-medium';}
+function showOS(id){document.querySelectorAll('.os-content').forEach(e=>e.style.display='none');document.getElementById('os-'+id).style.display='block';document.querySelectorAll('[id^="tab-"]').forEach(b=>{b.className='px-4 py-2 text-sm font-medium text-slate-500 hover:text-slate-700';});document.getElementById('tab-'+id).className='px-4 py-2 text-sm font-medium border-b-2 border-blue-600 text-blue-600';}
+function copyCode(btn){const pre=btn.closest('.code-block').querySelector('pre');navigator.clipboard.writeText(pre.textContent);btn.textContent='Copied!';setTimeout(()=>btn.textContent='Copy',2000);}
+const savedLang=localStorage.getItem('guide-lang');if(savedLang)setLang(savedLang);
+</script>
+<script src="nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,2124 @@
+{
+ "Description": "Text2SQL Strands Agent for AgentCore Workshop",
+ "Metadata": {
+  "cdk_nag": {
+   "rules_to_suppress": [
+    {
+     "reason": "Lambda basic execution role is acceptable.",
+     "id": "AwsSolutions-IAM4"
+    },
+    {
+     "reason": "Custom resource needs permissions.",
+     "id": "AwsSolutions-IAM5"
+    },
+    {
+     "reason": "Simple password policy for workshop.",
+     "id": "AwsSolutions-COG1"
+    },
+    {
+     "reason": "MFA not required for workshop.",
+     "id": "AwsSolutions-COG2"
+    },
+    {
+     "reason": "AdvancedSecurityMode not required.",
+     "id": "AwsSolutions-COG3"
+    },
+    {
+     "reason": "IAM authentication not needed for workshop.",
+     "id": "AwsSolutions-RDS6"
+    },
+    {
+     "reason": "Deletion protection disabled for workshop cleanup.",
+     "id": "AwsSolutions-RDS10"
+    },
+    {
+     "reason": "Default port acceptable for workshop.",
+     "id": "AwsSolutions-RDS11"
+    },
+    {
+     "reason": "Backtrack not needed for workshop.",
+     "id": "AwsSolutions-RDS14"
+    },
+    {
+     "reason": "Multi-AZ not needed for workshop.",
+     "id": "AwsSolutions-RDS15"
+    },
+    {
+     "reason": "VPC Flow Logs not required for workshop.",
+     "id": "AwsSolutions-VPC7"
+    },
+    {
+     "reason": "Secret rotation not needed for workshop.",
+     "id": "AwsSolutions-SMG4"
+    }
+   ]
+  }
+ },
+ "Resources": {
+  "Vpc8378EB38": {
+   "Type": "AWS::EC2::VPC",
+   "Properties": {
+    "CidrBlock": "10.0.0.0/16",
+    "EnableDnsHostnames": true,
+    "EnableDnsSupport": true,
+    "InstanceTenancy": "default",
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "text2sql_agent-vpc"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/Vpc/Resource"
+   }
+  },
+  "VpcpublicSubnet1Subnet2BB74ED7": {
+   "Type": "AWS::EC2::Subnet",
+   "Properties": {
+    "AvailabilityZone": "ap-northeast-2a",
+    "CidrBlock": "10.0.0.0/24",
+    "MapPublicIpOnLaunch": true,
+    "Tags": [
+     {
+      "Key": "aws-cdk:subnet-name",
+      "Value": "public"
+     },
+     {
+      "Key": "aws-cdk:subnet-type",
+      "Value": "Public"
+     },
+     {
+      "Key": "Name",
+      "Value": "AgentCoreWorkshopText2SqlAgent/Vpc/publicSubnet1"
+     }
+    ],
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/Vpc/publicSubnet1/Subnet"
+   }
+  },
+  "VpcpublicSubnet1RouteTable15C15F8E": {
+   "Type": "AWS::EC2::RouteTable",
+   "Properties": {
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "AgentCoreWorkshopText2SqlAgent/Vpc/publicSubnet1"
+     }
+    ],
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/Vpc/publicSubnet1/RouteTable"
+   }
+  },
+  "VpcpublicSubnet1RouteTableAssociation4E83B6E4": {
+   "Type": "AWS::EC2::SubnetRouteTableAssociation",
+   "Properties": {
+    "RouteTableId": {
+     "Ref": "VpcpublicSubnet1RouteTable15C15F8E"
+    },
+    "SubnetId": {
+     "Ref": "VpcpublicSubnet1Subnet2BB74ED7"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/Vpc/publicSubnet1/RouteTableAssociation"
+   }
+  },
+  "VpcpublicSubnet1DefaultRouteB88F9E93": {
+   "Type": "AWS::EC2::Route",
+   "Properties": {
+    "DestinationCidrBlock": "0.0.0.0/0",
+    "GatewayId": {
+     "Ref": "VpcIGWD7BA715C"
+    },
+    "RouteTableId": {
+     "Ref": "VpcpublicSubnet1RouteTable15C15F8E"
+    }
+   },
+   "DependsOn": [
+    "VpcVPCGWBF912B6E"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/Vpc/publicSubnet1/DefaultRoute"
+   }
+  },
+  "VpcpublicSubnet1EIP411541E6": {
+   "Type": "AWS::EC2::EIP",
+   "Properties": {
+    "Domain": "vpc",
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "AgentCoreWorkshopText2SqlAgent/Vpc/publicSubnet1"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/Vpc/publicSubnet1/EIP"
+   }
+  },
+  "VpcpublicSubnet1NATGatewayA036E8A6": {
+   "Type": "AWS::EC2::NatGateway",
+   "Properties": {
+    "AllocationId": {
+     "Fn::GetAtt": [
+      "VpcpublicSubnet1EIP411541E6",
+      "AllocationId"
+     ]
+    },
+    "SubnetId": {
+     "Ref": "VpcpublicSubnet1Subnet2BB74ED7"
+    },
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "AgentCoreWorkshopText2SqlAgent/Vpc/publicSubnet1"
+     }
+    ]
+   },
+   "DependsOn": [
+    "VpcpublicSubnet1DefaultRouteB88F9E93",
+    "VpcpublicSubnet1RouteTableAssociation4E83B6E4"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/Vpc/publicSubnet1/NATGateway"
+   }
+  },
+  "VpcpublicSubnet2SubnetE34B022A": {
+   "Type": "AWS::EC2::Subnet",
+   "Properties": {
+    "AvailabilityZone": "ap-northeast-2b",
+    "CidrBlock": "10.0.1.0/24",
+    "MapPublicIpOnLaunch": true,
+    "Tags": [
+     {
+      "Key": "aws-cdk:subnet-name",
+      "Value": "public"
+     },
+     {
+      "Key": "aws-cdk:subnet-type",
+      "Value": "Public"
+     },
+     {
+      "Key": "Name",
+      "Value": "AgentCoreWorkshopText2SqlAgent/Vpc/publicSubnet2"
+     }
+    ],
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/Vpc/publicSubnet2/Subnet"
+   }
+  },
+  "VpcpublicSubnet2RouteTableC5A6DF77": {
+   "Type": "AWS::EC2::RouteTable",
+   "Properties": {
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "AgentCoreWorkshopText2SqlAgent/Vpc/publicSubnet2"
+     }
+    ],
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/Vpc/publicSubnet2/RouteTable"
+   }
+  },
+  "VpcpublicSubnet2RouteTableAssociationCCE257FF": {
+   "Type": "AWS::EC2::SubnetRouteTableAssociation",
+   "Properties": {
+    "RouteTableId": {
+     "Ref": "VpcpublicSubnet2RouteTableC5A6DF77"
+    },
+    "SubnetId": {
+     "Ref": "VpcpublicSubnet2SubnetE34B022A"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/Vpc/publicSubnet2/RouteTableAssociation"
+   }
+  },
+  "VpcpublicSubnet2DefaultRoute732F0BEB": {
+   "Type": "AWS::EC2::Route",
+   "Properties": {
+    "DestinationCidrBlock": "0.0.0.0/0",
+    "GatewayId": {
+     "Ref": "VpcIGWD7BA715C"
+    },
+    "RouteTableId": {
+     "Ref": "VpcpublicSubnet2RouteTableC5A6DF77"
+    }
+   },
+   "DependsOn": [
+    "VpcVPCGWBF912B6E"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/Vpc/publicSubnet2/DefaultRoute"
+   }
+  },
+  "VpcprivateSubnet1SubnetCEAD3716": {
+   "Type": "AWS::EC2::Subnet",
+   "Properties": {
+    "AvailabilityZone": "ap-northeast-2a",
+    "CidrBlock": "10.0.2.0/24",
+    "MapPublicIpOnLaunch": false,
+    "Tags": [
+     {
+      "Key": "aws-cdk:subnet-name",
+      "Value": "private"
+     },
+     {
+      "Key": "aws-cdk:subnet-type",
+      "Value": "Private"
+     },
+     {
+      "Key": "Name",
+      "Value": "AgentCoreWorkshopText2SqlAgent/Vpc/privateSubnet1"
+     }
+    ],
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/Vpc/privateSubnet1/Subnet"
+   }
+  },
+  "VpcprivateSubnet1RouteTable1979EACB": {
+   "Type": "AWS::EC2::RouteTable",
+   "Properties": {
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "AgentCoreWorkshopText2SqlAgent/Vpc/privateSubnet1"
+     }
+    ],
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/Vpc/privateSubnet1/RouteTable"
+   }
+  },
+  "VpcprivateSubnet1RouteTableAssociationEEBD93CE": {
+   "Type": "AWS::EC2::SubnetRouteTableAssociation",
+   "Properties": {
+    "RouteTableId": {
+     "Ref": "VpcprivateSubnet1RouteTable1979EACB"
+    },
+    "SubnetId": {
+     "Ref": "VpcprivateSubnet1SubnetCEAD3716"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/Vpc/privateSubnet1/RouteTableAssociation"
+   }
+  },
+  "VpcprivateSubnet1DefaultRouteB506891A": {
+   "Type": "AWS::EC2::Route",
+   "Properties": {
+    "DestinationCidrBlock": "0.0.0.0/0",
+    "NatGatewayId": {
+     "Ref": "VpcpublicSubnet1NATGatewayA036E8A6"
+    },
+    "RouteTableId": {
+     "Ref": "VpcprivateSubnet1RouteTable1979EACB"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/Vpc/privateSubnet1/DefaultRoute"
+   }
+  },
+  "VpcprivateSubnet2Subnet2DE7549C": {
+   "Type": "AWS::EC2::Subnet",
+   "Properties": {
+    "AvailabilityZone": "ap-northeast-2b",
+    "CidrBlock": "10.0.3.0/24",
+    "MapPublicIpOnLaunch": false,
+    "Tags": [
+     {
+      "Key": "aws-cdk:subnet-name",
+      "Value": "private"
+     },
+     {
+      "Key": "aws-cdk:subnet-type",
+      "Value": "Private"
+     },
+     {
+      "Key": "Name",
+      "Value": "AgentCoreWorkshopText2SqlAgent/Vpc/privateSubnet2"
+     }
+    ],
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/Vpc/privateSubnet2/Subnet"
+   }
+  },
+  "VpcprivateSubnet2RouteTable4D0FFC8C": {
+   "Type": "AWS::EC2::RouteTable",
+   "Properties": {
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "AgentCoreWorkshopText2SqlAgent/Vpc/privateSubnet2"
+     }
+    ],
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/Vpc/privateSubnet2/RouteTable"
+   }
+  },
+  "VpcprivateSubnet2RouteTableAssociationB691E645": {
+   "Type": "AWS::EC2::SubnetRouteTableAssociation",
+   "Properties": {
+    "RouteTableId": {
+     "Ref": "VpcprivateSubnet2RouteTable4D0FFC8C"
+    },
+    "SubnetId": {
+     "Ref": "VpcprivateSubnet2Subnet2DE7549C"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/Vpc/privateSubnet2/RouteTableAssociation"
+   }
+  },
+  "VpcprivateSubnet2DefaultRouteBAC3C1C3": {
+   "Type": "AWS::EC2::Route",
+   "Properties": {
+    "DestinationCidrBlock": "0.0.0.0/0",
+    "NatGatewayId": {
+     "Ref": "VpcpublicSubnet1NATGatewayA036E8A6"
+    },
+    "RouteTableId": {
+     "Ref": "VpcprivateSubnet2RouteTable4D0FFC8C"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/Vpc/privateSubnet2/DefaultRoute"
+   }
+  },
+  "VpcIGWD7BA715C": {
+   "Type": "AWS::EC2::InternetGateway",
+   "Properties": {
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "text2sql_agent-vpc"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/Vpc/IGW"
+   }
+  },
+  "VpcVPCGWBF912B6E": {
+   "Type": "AWS::EC2::VPCGatewayAttachment",
+   "Properties": {
+    "InternetGatewayId": {
+     "Ref": "VpcIGWD7BA715C"
+    },
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/Vpc/VPCGW"
+   }
+  },
+  "VpcRestrictDefaultSecurityGroupCustomResourceC73DA2BE": {
+   "Type": "Custom::VpcRestrictDefaultSG",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "CustomVpcRestrictDefaultSGCustomResourceProviderHandlerDC833E5E",
+      "Arn"
+     ]
+    },
+    "DefaultSecurityGroupId": {
+     "Fn::GetAtt": [
+      "Vpc8378EB38",
+      "DefaultSecurityGroup"
+     ]
+    },
+    "Account": "430960587937"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/Vpc/RestrictDefaultSecurityGroupCustomResource/Default"
+   }
+  },
+  "CustomVpcRestrictDefaultSGCustomResourceProviderRole26592FE0": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ]
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+     }
+    ],
+    "Policies": [
+     {
+      "PolicyName": "Inline",
+      "PolicyDocument": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Effect": "Allow",
+         "Action": [
+          "ec2:AuthorizeSecurityGroupIngress",
+          "ec2:AuthorizeSecurityGroupEgress",
+          "ec2:RevokeSecurityGroupIngress",
+          "ec2:RevokeSecurityGroupEgress"
+         ],
+         "Resource": [
+          {
+           "Fn::Join": [
+            "",
+            [
+             "arn:aws:ec2:ap-northeast-2:430960587937:security-group/",
+             {
+              "Fn::GetAtt": [
+               "Vpc8378EB38",
+               "DefaultSecurityGroup"
+              ]
+             }
+            ]
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/Custom::VpcRestrictDefaultSGCustomResourceProvider/Role"
+   }
+  },
+  "CustomVpcRestrictDefaultSGCustomResourceProviderHandlerDC833E5E": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-430960587937-ap-northeast-2",
+     "S3Key": "7fa1e366ee8a9ded01fc355f704cff92bfd179574e6f9cfee800a3541df1b200.zip"
+    },
+    "Timeout": 900,
+    "MemorySize": 128,
+    "Handler": "__entrypoint__.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "CustomVpcRestrictDefaultSGCustomResourceProviderRole26592FE0",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs22.x",
+    "Description": "Lambda function for removing all inbound/outbound rules from the VPC default security group"
+   },
+   "DependsOn": [
+    "CustomVpcRestrictDefaultSGCustomResourceProviderRole26592FE0"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/Custom::VpcRestrictDefaultSGCustomResourceProvider/Handler",
+    "aws:asset:path": "asset.7fa1e366ee8a9ded01fc355f704cff92bfd179574e6f9cfee800a3541df1b200",
+    "aws:asset:property": "Code"
+   }
+  },
+  "RuntimeSecurityGroup228FFEFC": {
+   "Type": "AWS::EC2::SecurityGroup",
+   "Properties": {
+    "GroupDescription": "AgentCore Runtime VPC ENI",
+    "SecurityGroupEgress": [
+     {
+      "CidrIp": "0.0.0.0/0",
+      "Description": "Allow all outbound traffic by default",
+      "IpProtocol": "-1"
+     }
+    ],
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/RuntimeSecurityGroup/Resource"
+   }
+  },
+  "LambdaSecurityGroup0BD9FC99": {
+   "Type": "AWS::EC2::SecurityGroup",
+   "Properties": {
+    "GroupDescription": "DB init Lambda",
+    "SecurityGroupEgress": [
+     {
+      "CidrIp": "0.0.0.0/0",
+      "Description": "Allow all outbound traffic by default",
+      "IpProtocol": "-1"
+     }
+    ],
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/LambdaSecurityGroup/Resource"
+   }
+  },
+  "DbSecurityGroupE9D701AD": {
+   "Type": "AWS::EC2::SecurityGroup",
+   "Properties": {
+    "GroupDescription": "Aurora from Runtime and DbInit Lambda only",
+    "SecurityGroupEgress": [
+     {
+      "CidrIp": "255.255.255.255/32",
+      "Description": "Disallow all traffic",
+      "FromPort": 252,
+      "IpProtocol": "icmp",
+      "ToPort": 86
+     }
+    ],
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/DbSecurityGroup/Resource"
+   }
+  },
+  "DbSecurityGroupfromAgentCoreWorkshopText2SqlAgentRuntimeSecurityGroup8D4A11B95432A7B5FE68": {
+   "Type": "AWS::EC2::SecurityGroupIngress",
+   "Properties": {
+    "Description": "from Runtime",
+    "FromPort": 5432,
+    "GroupId": {
+     "Fn::GetAtt": [
+      "DbSecurityGroupE9D701AD",
+      "GroupId"
+     ]
+    },
+    "IpProtocol": "tcp",
+    "SourceSecurityGroupId": {
+     "Fn::GetAtt": [
+      "RuntimeSecurityGroup228FFEFC",
+      "GroupId"
+     ]
+    },
+    "ToPort": 5432
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/DbSecurityGroup/from AgentCoreWorkshopText2SqlAgentRuntimeSecurityGroup8D4A11B9:5432"
+   }
+  },
+  "DbSecurityGroupfromAgentCoreWorkshopText2SqlAgentLambdaSecurityGroup13740FC55432C509494D": {
+   "Type": "AWS::EC2::SecurityGroupIngress",
+   "Properties": {
+    "Description": "from DbInit Lambda",
+    "FromPort": 5432,
+    "GroupId": {
+     "Fn::GetAtt": [
+      "DbSecurityGroupE9D701AD",
+      "GroupId"
+     ]
+    },
+    "IpProtocol": "tcp",
+    "SourceSecurityGroupId": {
+     "Fn::GetAtt": [
+      "LambdaSecurityGroup0BD9FC99",
+      "GroupId"
+     ]
+    },
+    "ToPort": 5432
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/DbSecurityGroup/from AgentCoreWorkshopText2SqlAgentLambdaSecurityGroup13740FC5:5432"
+   }
+  },
+  "DbSecret685A0FA5": {
+   "Type": "AWS::SecretsManager::Secret",
+   "Properties": {
+    "GenerateSecretString": {
+     "ExcludePunctuation": true,
+     "GenerateStringKey": "password",
+     "PasswordLength": 24,
+     "SecretStringTemplate": "{\"username\": \"workshopadmin\"}"
+    },
+    "Name": "text2sql_agent/db/credentials"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/DbSecret/Resource"
+   }
+  },
+  "DbSecretAttachment0609CE05": {
+   "Type": "AWS::SecretsManager::SecretTargetAttachment",
+   "Properties": {
+    "SecretId": {
+     "Ref": "DbSecret685A0FA5"
+    },
+    "TargetId": {
+     "Ref": "AuroraCluster23D869C0"
+    },
+    "TargetType": "AWS::RDS::DBCluster"
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/DbSecret/Attachment/Resource"
+   }
+  },
+  "AuroraClusterSubnetsF3E9E6AD": {
+   "Type": "AWS::RDS::DBSubnetGroup",
+   "Properties": {
+    "DBSubnetGroupDescription": "Subnets for AuroraCluster database",
+    "SubnetIds": [
+     {
+      "Ref": "VpcprivateSubnet1SubnetCEAD3716"
+     },
+     {
+      "Ref": "VpcprivateSubnet2Subnet2DE7549C"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/AuroraCluster/Subnets/Default"
+   }
+  },
+  "AuroraCluster23D869C0": {
+   "Type": "AWS::RDS::DBCluster",
+   "Properties": {
+    "CopyTagsToSnapshot": true,
+    "DBClusterParameterGroupName": "default.aurora-postgresql16",
+    "DBSubnetGroupName": {
+     "Ref": "AuroraClusterSubnetsF3E9E6AD"
+    },
+    "DatabaseName": "workshop",
+    "DeletionProtection": false,
+    "Engine": "aurora-postgresql",
+    "EngineVersion": "16.4",
+    "MasterUserPassword": {
+     "Fn::Join": [
+      "",
+      [
+       "{{resolve:secretsmanager:",
+       {
+        "Ref": "DbSecret685A0FA5"
+       },
+       ":SecretString:password::}}"
+      ]
+     ]
+    },
+    "MasterUsername": {
+     "Fn::Join": [
+      "",
+      [
+       "{{resolve:secretsmanager:",
+       {
+        "Ref": "DbSecret685A0FA5"
+       },
+       ":SecretString:username::}}"
+      ]
+     ]
+    },
+    "Port": 5432,
+    "ServerlessV2ScalingConfiguration": {
+     "MaxCapacity": 2,
+     "MinCapacity": 0.5
+    },
+    "VpcSecurityGroupIds": [
+     {
+      "Fn::GetAtt": [
+       "DbSecurityGroupE9D701AD",
+       "GroupId"
+      ]
+     }
+    ]
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/AuroraCluster/Resource"
+   }
+  },
+  "AuroraClusterwriter499C523E": {
+   "Type": "AWS::RDS::DBInstance",
+   "Properties": {
+    "DBClusterIdentifier": {
+     "Ref": "AuroraCluster23D869C0"
+    },
+    "DBInstanceClass": "db.serverless",
+    "Engine": "aurora-postgresql",
+    "PromotionTier": 0,
+    "PubliclyAccessible": false
+   },
+   "DependsOn": [
+    "VpcprivateSubnet1DefaultRouteB506891A",
+    "VpcprivateSubnet1RouteTableAssociationEEBD93CE",
+    "VpcprivateSubnet2DefaultRouteBAC3C1C3",
+    "VpcprivateSubnet2RouteTableAssociationB691E645"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/AuroraCluster/writer/Resource"
+   }
+  },
+  "DbInitRole881A4C17": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     },
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/DbInitRole/Resource",
+    "cdk_nag": {
+     "rules_to_suppress": [
+      {
+       "reason": "Lambda basic execution role required.",
+       "id": "AwsSolutions-IAM4"
+      }
+     ]
+    }
+   }
+  },
+  "DbInitRoleDefaultPolicy81C6D91E": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "secretsmanager:DescribeSecret",
+        "secretsmanager:GetSecretValue"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Ref": "DbSecret685A0FA5"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "DbInitRoleDefaultPolicy81C6D91E",
+    "Roles": [
+     {
+      "Ref": "DbInitRole881A4C17"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/DbInitRole/DefaultPolicy/Resource"
+   }
+  },
+  "Pg8000LayerE2921C0F": {
+   "Type": "AWS::Lambda::LayerVersion",
+   "Properties": {
+    "CompatibleRuntimes": [
+     "python3.12"
+    ],
+    "Content": {
+     "S3Bucket": "cdk-hnb659fds-assets-430960587937-ap-northeast-2",
+     "S3Key": "e6d0c16bfba69548aabcfddd85fd62fde46af67f2ac4ced46378924b4dc13678.zip"
+    },
+    "Description": "pg8000 PostgreSQL driver"
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/Pg8000Layer/Resource",
+    "aws:asset:path": "asset.e6d0c16bfba69548aabcfddd85fd62fde46af67f2ac4ced46378924b4dc13678",
+    "aws:asset:is-bundled": false,
+    "aws:asset:property": "Content"
+   }
+  },
+  "DbInitFunctionC20E0A87": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "ZipFile": "\nimport json\nimport boto3\nimport pg8000.native\n\ndef handler(event, context):\n    if event[\"RequestType\"] == \"Delete\":\n        return {\"PhysicalResourceId\": event.get(\"PhysicalResourceId\", \"db-init\")}\n\n    props = event[\"ResourceProperties\"]\n    secrets = boto3.client(\"secretsmanager\")\n    secret = json.loads(secrets.get_secret_value(SecretId=props[\"SecretArn\"])[\"SecretString\"])\n\n    conn = pg8000.native.Connection(\n        user=secret[\"username\"],\n        password=secret[\"password\"],\n        host=props[\"Host\"],\n        port=int(props[\"Port\"]),\n        database=props[\"DatabaseName\"],\n        ssl_context=False,\n    )\n    try:\n        for statement in props[\"SqlStatements\"].split(\";\"):\n            stmt = statement.strip()\n            if stmt:\n                conn.run(stmt)\n    finally:\n        conn.close()\n\n    return {\"PhysicalResourceId\": \"db-init\"}\n"
+    },
+    "Handler": "index.handler",
+    "Layers": [
+     {
+      "Ref": "Pg8000LayerE2921C0F"
+     }
+    ],
+    "Role": {
+     "Fn::GetAtt": [
+      "DbInitRole881A4C17",
+      "Arn"
+     ]
+    },
+    "Runtime": "python3.12",
+    "Timeout": 300,
+    "VpcConfig": {
+     "SecurityGroupIds": [
+      {
+       "Fn::GetAtt": [
+        "LambdaSecurityGroup0BD9FC99",
+        "GroupId"
+       ]
+      }
+     ],
+     "SubnetIds": [
+      {
+       "Ref": "VpcprivateSubnet1SubnetCEAD3716"
+      },
+      {
+       "Ref": "VpcprivateSubnet2Subnet2DE7549C"
+      }
+     ]
+    }
+   },
+   "DependsOn": [
+    "DbInitRoleDefaultPolicy81C6D91E",
+    "DbInitRole881A4C17",
+    "VpcprivateSubnet1DefaultRouteB506891A",
+    "VpcprivateSubnet1RouteTableAssociationEEBD93CE",
+    "VpcprivateSubnet2DefaultRouteBAC3C1C3",
+    "VpcprivateSubnet2RouteTableAssociationB691E645"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/DbInitFunction/Resource",
+    "cdk_nag": {
+     "rules_to_suppress": [
+      {
+       "reason": "Python 3.12 is acceptable.",
+       "id": "AwsSolutions-L1"
+      }
+     ]
+    }
+   }
+  },
+  "DbInitFunctionLogGroup5242BDDB": {
+   "Type": "AWS::Logs::LogGroup",
+   "Properties": {
+    "LogGroupName": {
+     "Fn::Join": [
+      "",
+      [
+       "/aws/lambda/",
+       {
+        "Ref": "DbInitFunctionC20E0A87"
+       }
+      ]
+     ]
+    },
+    "RetentionInDays": 731
+   },
+   "DependsOn": [
+    "VpcprivateSubnet1DefaultRouteB506891A",
+    "VpcprivateSubnet1RouteTableAssociationEEBD93CE",
+    "VpcprivateSubnet2DefaultRouteBAC3C1C3",
+    "VpcprivateSubnet2RouteTableAssociationB691E645"
+   ],
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/DbInitFunction/LogGroup/Resource"
+   }
+  },
+  "DbInitProviderframeworkonEventServiceRole551CE96B": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     },
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "DependsOn": [
+    "VpcprivateSubnet1DefaultRouteB506891A",
+    "VpcprivateSubnet1RouteTableAssociationEEBD93CE",
+    "VpcprivateSubnet2DefaultRouteBAC3C1C3",
+    "VpcprivateSubnet2RouteTableAssociationB691E645"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/DbInitProvider/framework-onEvent/ServiceRole/Resource"
+   }
+  },
+  "DbInitProviderframeworkonEventServiceRoleDefaultPolicyD6FFF8BD": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": "lambda:InvokeFunction",
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "DbInitFunctionC20E0A87",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "DbInitFunctionC20E0A87",
+             "Arn"
+            ]
+           },
+           ":*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": "lambda:GetFunction",
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "DbInitFunctionC20E0A87",
+         "Arn"
+        ]
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "DbInitProviderframeworkonEventServiceRoleDefaultPolicyD6FFF8BD",
+    "Roles": [
+     {
+      "Ref": "DbInitProviderframeworkonEventServiceRole551CE96B"
+     }
+    ]
+   },
+   "DependsOn": [
+    "VpcprivateSubnet1DefaultRouteB506891A",
+    "VpcprivateSubnet1RouteTableAssociationEEBD93CE",
+    "VpcprivateSubnet2DefaultRouteBAC3C1C3",
+    "VpcprivateSubnet2RouteTableAssociationB691E645"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/DbInitProvider/framework-onEvent/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "DbInitProviderframeworkonEventF93F1EC6": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-430960587937-ap-northeast-2",
+     "S3Key": "bdc104ed9cab1b5b6421713c8155f0b753380595356f710400609664d3635eca.zip"
+    },
+    "Description": "AWS CDK resource provider framework - onEvent (AgentCoreWorkshopText2SqlAgent/DbInitProvider)",
+    "Environment": {
+     "Variables": {
+      "USER_ON_EVENT_FUNCTION_ARN": {
+       "Fn::GetAtt": [
+        "DbInitFunctionC20E0A87",
+        "Arn"
+       ]
+      }
+     }
+    },
+    "Handler": "framework.onEvent",
+    "LoggingConfig": {
+     "ApplicationLogLevel": "FATAL",
+     "LogFormat": "JSON"
+    },
+    "Role": {
+     "Fn::GetAtt": [
+      "DbInitProviderframeworkonEventServiceRole551CE96B",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs22.x",
+    "Timeout": 900,
+    "VpcConfig": {
+     "SecurityGroupIds": [
+      {
+       "Fn::GetAtt": [
+        "LambdaSecurityGroup0BD9FC99",
+        "GroupId"
+       ]
+      }
+     ],
+     "SubnetIds": [
+      {
+       "Ref": "VpcprivateSubnet1SubnetCEAD3716"
+      },
+      {
+       "Ref": "VpcprivateSubnet2Subnet2DE7549C"
+      }
+     ]
+    }
+   },
+   "DependsOn": [
+    "DbInitProviderframeworkonEventServiceRoleDefaultPolicyD6FFF8BD",
+    "DbInitProviderframeworkonEventServiceRole551CE96B",
+    "VpcprivateSubnet1DefaultRouteB506891A",
+    "VpcprivateSubnet1RouteTableAssociationEEBD93CE",
+    "VpcprivateSubnet2DefaultRouteBAC3C1C3",
+    "VpcprivateSubnet2RouteTableAssociationB691E645"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/DbInitProvider/framework-onEvent/Resource",
+    "aws:asset:path": "asset.bdc104ed9cab1b5b6421713c8155f0b753380595356f710400609664d3635eca",
+    "aws:asset:is-bundled": false,
+    "aws:asset:property": "Code"
+   }
+  },
+  "DbInitProviderframeworkonEventLogGroupBE395E9D": {
+   "Type": "AWS::Logs::LogGroup",
+   "Properties": {
+    "LogGroupName": {
+     "Fn::Join": [
+      "",
+      [
+       "/aws/lambda/",
+       {
+        "Ref": "DbInitProviderframeworkonEventF93F1EC6"
+       }
+      ]
+     ]
+    },
+    "RetentionInDays": 731
+   },
+   "DependsOn": [
+    "VpcprivateSubnet1DefaultRouteB506891A",
+    "VpcprivateSubnet1RouteTableAssociationEEBD93CE",
+    "VpcprivateSubnet2DefaultRouteBAC3C1C3",
+    "VpcprivateSubnet2RouteTableAssociationB691E645"
+   ],
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/DbInitProvider/framework-onEvent/LogGroup/Resource"
+   }
+  },
+  "DbInit": {
+   "Type": "AWS::CloudFormation::CustomResource",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "DbInitProviderframeworkonEventF93F1EC6",
+      "Arn"
+     ]
+    },
+    "SecretArn": {
+     "Ref": "DbSecret685A0FA5"
+    },
+    "Host": {
+     "Fn::GetAtt": [
+      "AuroraCluster23D869C0",
+      "Endpoint.Address"
+     ]
+    },
+    "Port": {
+     "Fn::GetAtt": [
+      "AuroraCluster23D869C0",
+      "Endpoint.Port"
+     ]
+    },
+    "DatabaseName": "workshop",
+    "SqlStatements": "\nCREATE TABLE IF NOT EXISTS members (\n    member_id SERIAL PRIMARY KEY,\n    name VARCHAR(50) NOT NULL,\n    email VARCHAR(100) UNIQUE NOT NULL,\n    grade VARCHAR(20) NOT NULL DEFAULT 'STANDARD',\n    points INTEGER NOT NULL DEFAULT 0,\n    created_at TIMESTAMP NOT NULL DEFAULT NOW()\n);\n\nCREATE TABLE IF NOT EXISTS products (\n    product_id SERIAL PRIMARY KEY,\n    name VARCHAR(100) NOT NULL,\n    category VARCHAR(50) NOT NULL,\n    price INTEGER NOT NULL,\n    stock INTEGER NOT NULL DEFAULT 0\n);\n\nCREATE TABLE IF NOT EXISTS orders (\n    order_id SERIAL PRIMARY KEY,\n    member_id INTEGER NOT NULL REFERENCES members(member_id),\n    order_date DATE NOT NULL DEFAULT CURRENT_DATE,\n    total_amount INTEGER NOT NULL,\n    status VARCHAR(20) NOT NULL DEFAULT 'COMPLETED',\n    payment_method VARCHAR(20) NOT NULL DEFAULT 'CARD'\n);\n\nCREATE TABLE IF NOT EXISTS order_items (\n    item_id SERIAL PRIMARY KEY,\n    order_id INTEGER NOT NULL REFERENCES orders(order_id),\n    product_id INTEGER NOT NULL REFERENCES products(product_id),\n    quantity INTEGER NOT NULL,\n    unit_price INTEGER NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS sales_monthly (\n    id SERIAL PRIMARY KEY,\n    year_month VARCHAR(7) NOT NULL,\n    total_sales BIGINT NOT NULL,\n    order_count INTEGER NOT NULL,\n    new_members INTEGER NOT NULL DEFAULT 0\n);\n\n-- Members\nINSERT INTO members (name, email, grade, points) VALUES\n    ('김민수', 'minsu@example.com', 'VIP', 15200),\n    ('이서연', 'seoyeon@example.com', 'GOLD', 8400),\n    ('박지훈', 'jihoon@example.com', 'STANDARD', 2100),\n    ('최유진', 'yujin@example.com', 'VIP', 22800),\n    ('정하나', 'hana@example.com', 'GOLD', 6700),\n    ('강태우', 'taewoo@example.com', 'STANDARD', 1500),\n    ('윤수빈', 'subin@example.com', 'GOLD', 9300),\n    ('임재현', 'jaehyun@example.com', 'STANDARD', 3200),\n    ('한소희', 'sohee@example.com', 'VIP', 18900),\n    ('오동현', 'donghyun@example.com', 'STANDARD', 800)\nON CONFLICT (email) DO NOTHING;\n\n-- Products\nINSERT INTO products (name, category, price, stock) VALUES\n    ('맥북 프로 16인치', '전자기기', 3490000, 25),\n    ('아이패드 에어', '전자기기', 899000, 50),\n    ('에어팟 프로', '전자기기', 359000, 120),\n    ('나이키 에어맥스', '의류/신발', 189000, 80),\n    ('아디다스 후드티', '의류/신발', 79000, 150),\n    ('스타벅스 텀블러', '생활용품', 35000, 200),\n    ('다이슨 헤어드라이어', '생활용품', 550000, 30),\n    ('삼성 모니터 27인치', '전자기기', 450000, 40),\n    ('로지텍 키보드', '전자기기', 129000, 90),\n    ('몰스킨 노트북', '문구', 32000, 300)\nON CONFLICT DO NOTHING;\n\n-- Orders\nINSERT INTO orders (member_id, order_date, total_amount, status, payment_method) VALUES\n    (1, '2025-01-15', 3849000, 'COMPLETED', 'CARD'),\n    (2, '2025-01-18', 899000, 'COMPLETED', 'CARD'),\n    (1, '2025-02-03', 359000, 'COMPLETED', 'POINT'),\n    (3, '2025-02-10', 189000, 'COMPLETED', 'CARD'),\n    (4, '2025-02-14', 1348000, 'COMPLETED', 'CARD'),\n    (5, '2025-02-28', 79000, 'COMPLETED', 'TRANSFER'),\n    (4, '2025-03-05', 550000, 'COMPLETED', 'CARD'),\n    (6, '2025-03-12', 35000, 'COMPLETED', 'CARD'),\n    (7, '2025-03-15', 579000, 'COMPLETED', 'CARD'),\n    (2, '2025-03-20', 129000, 'COMPLETED', 'POINT'),\n    (8, '2025-04-01', 189000, 'CANCELLED', 'CARD'),\n    (9, '2025-04-05', 3490000, 'COMPLETED', 'CARD'),\n    (1, '2025-04-10', 161000, 'COMPLETED', 'CARD'),\n    (10, '2025-04-12', 32000, 'COMPLETED', 'TRANSFER'),\n    (4, '2025-04-15', 899000, 'SHIPPING', 'CARD')\nON CONFLICT DO NOTHING;\n\n-- Order Items\nINSERT INTO order_items (order_id, product_id, quantity, unit_price) VALUES\n    (1, 1, 1, 3490000), (1, 3, 1, 359000),\n    (2, 2, 1, 899000),\n    (3, 3, 1, 359000),\n    (4, 4, 1, 189000),\n    (5, 2, 1, 899000), (5, 9, 1, 129000), (5, 5, 1, 79000), (5, 10, 1, 32000),\n    (6, 5, 1, 79000),\n    (7, 7, 1, 550000),\n    (8, 6, 1, 35000),\n    (9, 8, 1, 450000), (9, 9, 1, 129000),\n    (10, 9, 1, 129000),\n    (11, 4, 1, 189000),\n    (12, 1, 1, 3490000),\n    (13, 9, 1, 129000), (13, 10, 1, 32000),\n    (14, 10, 1, 32000),\n    (15, 2, 1, 899000)\nON CONFLICT DO NOTHING;\n\n-- Monthly Sales\nINSERT INTO sales_monthly (year_month, total_sales, order_count, new_members) VALUES\n    ('2024-05', 4200000, 35, 5),\n    ('2024-06', 5100000, 42, 3),\n    ('2024-07', 6800000, 55, 7),\n    ('2024-08', 5500000, 48, 4),\n    ('2024-09', 7200000, 61, 6),\n    ('2024-10', 8100000, 68, 8),\n    ('2024-11', 12500000, 95, 12),\n    ('2024-12', 15800000, 120, 15),\n    ('2025-01', 4748000, 38, 3),\n    ('2025-02', 2425000, 45, 5),\n    ('2025-03', 1372000, 52, 4),\n    ('2025-04', 4771000, 48, 6)\nON CONFLICT DO NOTHING;\n"
+   },
+   "DependsOn": [
+    "AuroraCluster23D869C0",
+    "AuroraClusterSubnetsF3E9E6AD",
+    "AuroraClusterwriter499C523E"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/DbInit/Default"
+   }
+  },
+  "AgentCoreRoleD989E366": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "bedrock-agentcore.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "RoleName": "ap-northeast-2-agentcore-text2sql_agent-role"
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/AgentCoreRole/Resource"
+   }
+  },
+  "AgentCoreRoleDefaultPolicyEB23C10B": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "logs:CreateLogGroup",
+        "logs:DescribeLogStreams"
+       ],
+       "Effect": "Allow",
+       "Resource": "arn:aws:logs:ap-northeast-2:430960587937:log-group:/aws/bedrock-agentcore/runtimes/*",
+       "Sid": "LogGroupAccess"
+      },
+      {
+       "Action": "logs:DescribeLogGroups",
+       "Effect": "Allow",
+       "Resource": "arn:aws:logs:ap-northeast-2:430960587937:log-group:*",
+       "Sid": "DescribeLogGroups"
+      },
+      {
+       "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+       ],
+       "Effect": "Allow",
+       "Resource": "arn:aws:logs:ap-northeast-2:430960587937:log-group:/aws/bedrock-agentcore/runtimes/*:log-stream:*",
+       "Sid": "LogStreamAccess"
+      },
+      {
+       "Action": [
+        "xray:GetSamplingRules",
+        "xray:GetSamplingTargets",
+        "xray:PutTelemetryRecords",
+        "xray:PutTraceSegments"
+       ],
+       "Effect": "Allow",
+       "Resource": "*",
+       "Sid": "XRayAccess"
+      },
+      {
+       "Action": "cloudwatch:PutMetricData",
+       "Condition": {
+        "StringEquals": {
+         "cloudwatch:namespace": "bedrock-agentcore"
+        }
+       },
+       "Effect": "Allow",
+       "Resource": "*",
+       "Sid": "CloudWatchMetrics"
+      },
+      {
+       "Action": [
+        "bedrock-agentcore:GetWorkloadAccessToken",
+        "bedrock-agentcore:GetWorkloadAccessTokenForJWT",
+        "bedrock-agentcore:GetWorkloadAccessTokenForUserId"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        "arn:aws:bedrock-agentcore:ap-northeast-2:430960587937:workload-identity-directory/default",
+        "arn:aws:bedrock-agentcore:ap-northeast-2:430960587937:workload-identity-directory/default/workload-identity/*"
+       ],
+       "Sid": "GetAgentAccessToken"
+      },
+      {
+       "Action": [
+        "ecr:BatchCheckLayerAvailability",
+        "ecr:BatchGetImage",
+        "ecr:GetDownloadUrlForLayer"
+       ],
+       "Effect": "Allow",
+       "Resource": "arn:aws:ecr:ap-northeast-2:430960587937:repository/cdk-hnb659fds-container-assets-430960587937-ap-northeast-2"
+      },
+      {
+       "Action": "ecr:GetAuthorizationToken",
+       "Effect": "Allow",
+       "Resource": "*"
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "AgentCoreRoleDefaultPolicyEB23C10B",
+    "Roles": [
+     {
+      "Ref": "AgentCoreRoleD989E366"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/AgentCoreRole/DefaultPolicy/Resource"
+   }
+  },
+  "AgentCorePolicyC988FEBD": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "bedrock:InvokeModel",
+        "bedrock:InvokeModelWithResponseStream"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        "arn:aws:bedrock:*:*:inference-profile/*",
+        "arn:aws:bedrock:*::foundation-model/*"
+       ],
+       "Sid": "BedrockPermissions"
+      },
+      {
+       "Action": [
+        "ecr:BatchGetImage",
+        "ecr:GetAuthorizationToken",
+        "ecr:GetDownloadUrlForLayer"
+       ],
+       "Effect": "Allow",
+       "Resource": "*",
+       "Sid": "ECRImageAccess"
+      },
+      {
+       "Action": [
+        "logs:CreateLogGroup",
+        "logs:DescribeLogStreams"
+       ],
+       "Effect": "Allow",
+       "Resource": "arn:aws:logs:ap-northeast-2:430960587937:log-group:/aws/bedrock-agentcore/runtimes/*"
+      },
+      {
+       "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+       ],
+       "Effect": "Allow",
+       "Resource": "arn:aws:logs:ap-northeast-2:430960587937:log-group:/aws/bedrock-agentcore/runtimes/*:log-stream:*"
+      },
+      {
+       "Action": [
+        "xray:GetSamplingRules",
+        "xray:GetSamplingTargets",
+        "xray:PutTelemetryRecords",
+        "xray:PutTraceSegments"
+       ],
+       "Effect": "Allow",
+       "Resource": "*",
+       "Sid": "XRayTracingPermissions"
+      },
+      {
+       "Action": "cloudwatch:PutMetricData",
+       "Condition": {
+        "StringEquals": {
+         "cloudwatch:namespace": "bedrock-agentcore"
+        }
+       },
+       "Effect": "Allow",
+       "Resource": "*"
+      },
+      {
+       "Action": [
+        "bedrock-agentcore:GetWorkloadAccessToken",
+        "bedrock-agentcore:GetWorkloadAccessTokenForJWT",
+        "bedrock-agentcore:GetWorkloadAccessTokenForUserId"
+       ],
+       "Effect": "Allow",
+       "Resource": "arn:aws:bedrock-agentcore:ap-northeast-2:430960587937:workload-identity-directory/default*",
+       "Sid": "GetAgentAccessToken"
+      },
+      {
+       "Action": [
+        "ssm:DescribeParameters",
+        "ssm:GetParameter",
+        "ssm:GetParameters",
+        "ssm:GetParametersByPath"
+       ],
+       "Effect": "Allow",
+       "Resource": "*",
+       "Sid": "ParameterStoreReadOnly"
+      },
+      {
+       "Action": [
+        "secretsmanager:DescribeSecret",
+        "secretsmanager:GetSecretValue"
+       ],
+       "Effect": "Allow",
+       "Resource": "*",
+       "Sid": "SecretsManagerReadOnly"
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "AgentCorePolicy",
+    "Roles": [
+     {
+      "Ref": "AgentCoreRoleD989E366"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/AgentCorePolicy/Resource",
+    "cdk_nag": {
+     "rules_to_suppress": [
+      {
+       "reason": "Wildcard permissions required.",
+       "id": "AwsSolutions-IAM5"
+      }
+     ]
+    }
+   }
+  },
+  "AgentCoreLogGroup63751E59": {
+   "Type": "AWS::Logs::LogGroup",
+   "Properties": {
+    "LogGroupName": "/aws/bedrock-agentcore/runtimes/text2sql_agent",
+    "RetentionInDays": 7
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/AgentCoreLogGroup/Resource"
+   }
+  },
+  "UserPool6BA7E5F2": {
+   "Type": "AWS::Cognito::UserPool",
+   "Properties": {
+    "AccountRecoverySetting": {
+     "RecoveryMechanisms": [
+      {
+       "Name": "verified_phone_number",
+       "Priority": 1
+      },
+      {
+       "Name": "verified_email",
+       "Priority": 2
+      }
+     ]
+    },
+    "AdminCreateUserConfig": {
+     "AllowAdminCreateUserOnly": true
+    },
+    "EmailVerificationMessage": "The verification code to your new account is {####}",
+    "EmailVerificationSubject": "Verify your new account",
+    "SmsVerificationMessage": "The verification code to your new account is {####}",
+    "UserPoolName": "text2sql_agent-user-pool",
+    "VerificationMessageTemplate": {
+     "DefaultEmailOption": "CONFIRM_WITH_CODE",
+     "EmailMessage": "The verification code to your new account is {####}",
+     "EmailSubject": "Verify your new account",
+     "SmsMessage": "The verification code to your new account is {####}"
+    }
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/UserPool/Resource"
+   }
+  },
+  "UserPoolResourceServer05D1463A": {
+   "Type": "AWS::Cognito::UserPoolResourceServer",
+   "Properties": {
+    "Identifier": "text2sql_agent-api",
+    "Name": "text2sql_agent-api",
+    "Scopes": [
+     {
+      "ScopeDescription": "Invoke agent",
+      "ScopeName": "invoke"
+     }
+    ],
+    "UserPoolId": {
+     "Ref": "UserPool6BA7E5F2"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/UserPool/ResourceServer/Resource"
+   }
+  },
+  "UserPoolUserPoolClient40176907": {
+   "Type": "AWS::Cognito::UserPoolClient",
+   "Properties": {
+    "AllowedOAuthFlows": [
+     "client_credentials"
+    ],
+    "AllowedOAuthFlowsUserPoolClient": true,
+    "AllowedOAuthScopes": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        {
+         "Ref": "UserPoolResourceServer05D1463A"
+        },
+        "/invoke"
+       ]
+      ]
+     }
+    ],
+    "GenerateSecret": true,
+    "SupportedIdentityProviders": [
+     "COGNITO"
+    ],
+    "UserPoolId": {
+     "Ref": "UserPool6BA7E5F2"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/UserPool/UserPoolClient/Resource"
+   }
+  },
+  "UserPoolUserPoolDomain9F01E991": {
+   "Type": "AWS::Cognito::UserPoolDomain",
+   "Properties": {
+    "Domain": "text2sql-agent-430960587937",
+    "UserPoolId": {
+     "Ref": "UserPool6BA7E5F2"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/UserPool/UserPoolDomain/Resource"
+   }
+  },
+  "StoreCredsRoleFEB86876": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ],
+    "Policies": [
+     {
+      "PolicyDocument": {
+       "Statement": [
+        {
+         "Action": [
+          "secretsmanager:CreateSecret",
+          "secretsmanager:DeleteSecret",
+          "secretsmanager:DescribeSecret",
+          "secretsmanager:UpdateSecret"
+         ],
+         "Effect": "Allow",
+         "Resource": "arn:aws:secretsmanager:ap-northeast-2:430960587937:secret:text2sql_agent/cognito/*"
+        },
+        {
+         "Action": "cognito-idp:DescribeUserPoolClient",
+         "Effect": "Allow",
+         "Resource": {
+          "Fn::GetAtt": [
+           "UserPool6BA7E5F2",
+           "Arn"
+          ]
+         }
+        }
+       ],
+       "Version": "2012-10-17"
+      },
+      "PolicyName": "SecretsAccess"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/StoreCredsRole/Resource",
+    "cdk_nag": {
+     "rules_to_suppress": [
+      {
+       "reason": "Lambda basic execution role required.",
+       "id": "AwsSolutions-IAM4"
+      }
+     ]
+    }
+   }
+  },
+  "StoreCredsFunction541056A9": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "ZipFile": "\nimport boto3, json\ndef handler(event, context):\n    props = event[\"ResourceProperties\"]\n    secrets = boto3.client(\"secretsmanager\")\n    cognito = boto3.client(\"cognito-idp\")\n    secret_name = f\"{props['ToolName']}/cognito/credentials\"\n    if event[\"RequestType\"] in [\"Create\", \"Update\"]:\n        resp = cognito.describe_user_pool_client(UserPoolId=props[\"UserPoolId\"], ClientId=props[\"ClientId\"])\n        secret_value = json.dumps({\n            \"user_pool_id\": props[\"UserPoolId\"],\n            \"client_id\": props[\"ClientId\"],\n            \"client_secret\": resp[\"UserPoolClient\"].get(\"ClientSecret\", \"\"),\n            \"discovery_url\": props[\"DiscoveryUrl\"],\n            \"token_url\": props[\"TokenUrl\"],\n            \"scope\": props[\"Scope\"]\n        })\n        try:\n            secrets.update_secret(SecretId=secret_name, SecretString=secret_value)\n        except secrets.exceptions.ResourceNotFoundException:\n            secrets.create_secret(Name=secret_name, SecretString=secret_value)\n        return {\"PhysicalResourceId\": secret_name}\n    return {\"PhysicalResourceId\": event.get(\"PhysicalResourceId\", secret_name)}\n"
+    },
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "StoreCredsRoleFEB86876",
+      "Arn"
+     ]
+    },
+    "Runtime": "python3.12",
+    "Timeout": 120
+   },
+   "DependsOn": [
+    "StoreCredsRoleFEB86876"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/StoreCredsFunction/Resource",
+    "cdk_nag": {
+     "rules_to_suppress": [
+      {
+       "reason": "Python 3.12 is acceptable.",
+       "id": "AwsSolutions-L1"
+      }
+     ]
+    }
+   }
+  },
+  "StoreCredsFunctionLogGroup7FBEB0EB": {
+   "Type": "AWS::Logs::LogGroup",
+   "Properties": {
+    "LogGroupName": {
+     "Fn::Join": [
+      "",
+      [
+       "/aws/lambda/",
+       {
+        "Ref": "StoreCredsFunction541056A9"
+       }
+      ]
+     ]
+    },
+    "RetentionInDays": 731
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/StoreCredsFunction/LogGroup/Resource"
+   }
+  },
+  "StoreCredsProviderframeworkonEventServiceRoleAB207DA4": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/StoreCredsProvider/framework-onEvent/ServiceRole/Resource"
+   }
+  },
+  "StoreCredsProviderframeworkonEventServiceRoleDefaultPolicy6B855AA5": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": "lambda:InvokeFunction",
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "StoreCredsFunction541056A9",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "StoreCredsFunction541056A9",
+             "Arn"
+            ]
+           },
+           ":*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": "lambda:GetFunction",
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "StoreCredsFunction541056A9",
+         "Arn"
+        ]
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "StoreCredsProviderframeworkonEventServiceRoleDefaultPolicy6B855AA5",
+    "Roles": [
+     {
+      "Ref": "StoreCredsProviderframeworkonEventServiceRoleAB207DA4"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/StoreCredsProvider/framework-onEvent/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "StoreCredsProviderframeworkonEvent9BB9FEB7": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-430960587937-ap-northeast-2",
+     "S3Key": "bdc104ed9cab1b5b6421713c8155f0b753380595356f710400609664d3635eca.zip"
+    },
+    "Description": "AWS CDK resource provider framework - onEvent (AgentCoreWorkshopText2SqlAgent/StoreCredsProvider)",
+    "Environment": {
+     "Variables": {
+      "USER_ON_EVENT_FUNCTION_ARN": {
+       "Fn::GetAtt": [
+        "StoreCredsFunction541056A9",
+        "Arn"
+       ]
+      }
+     }
+    },
+    "Handler": "framework.onEvent",
+    "LoggingConfig": {
+     "ApplicationLogLevel": "FATAL",
+     "LogFormat": "JSON"
+    },
+    "Role": {
+     "Fn::GetAtt": [
+      "StoreCredsProviderframeworkonEventServiceRoleAB207DA4",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs22.x",
+    "Timeout": 900
+   },
+   "DependsOn": [
+    "StoreCredsProviderframeworkonEventServiceRoleDefaultPolicy6B855AA5",
+    "StoreCredsProviderframeworkonEventServiceRoleAB207DA4"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/StoreCredsProvider/framework-onEvent/Resource",
+    "aws:asset:path": "asset.bdc104ed9cab1b5b6421713c8155f0b753380595356f710400609664d3635eca",
+    "aws:asset:is-bundled": false,
+    "aws:asset:property": "Code"
+   }
+  },
+  "StoreCredsProviderframeworkonEventLogGroupBFD859C7": {
+   "Type": "AWS::Logs::LogGroup",
+   "Properties": {
+    "LogGroupName": {
+     "Fn::Join": [
+      "",
+      [
+       "/aws/lambda/",
+       {
+        "Ref": "StoreCredsProviderframeworkonEvent9BB9FEB7"
+       }
+      ]
+     ]
+    },
+    "RetentionInDays": 731
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/StoreCredsProvider/framework-onEvent/LogGroup/Resource"
+   }
+  },
+  "StoreCreds": {
+   "Type": "AWS::CloudFormation::CustomResource",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "StoreCredsProviderframeworkonEvent9BB9FEB7",
+      "Arn"
+     ]
+    },
+    "ToolName": "text2sql_agent",
+    "UserPoolId": {
+     "Ref": "UserPool6BA7E5F2"
+    },
+    "ClientId": {
+     "Ref": "UserPoolUserPoolClient40176907"
+    },
+    "DiscoveryUrl": {
+     "Fn::Join": [
+      "",
+      [
+       "https://cognito-idp.ap-northeast-2.amazonaws.com/",
+       {
+        "Ref": "UserPool6BA7E5F2"
+       },
+       "/.well-known/openid-configuration"
+      ]
+     ]
+    },
+    "TokenUrl": "https://text2sql-agent-430960587937.auth.ap-northeast-2.amazoncognito.com/oauth2/token",
+    "Scope": "text2sql_agent-api/invoke"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/StoreCreds/Default"
+   }
+  },
+  "Text2SqlAgentRuntime810DC193": {
+   "Type": "AWS::BedrockAgentCore::Runtime",
+   "Properties": {
+    "AgentRuntimeArtifact": {
+     "ContainerConfiguration": {
+      "ContainerUri": {
+       "Fn::Sub": "430960587937.dkr.ecr.ap-northeast-2.${AWS::URLSuffix}/cdk-hnb659fds-container-assets-430960587937-ap-northeast-2:23599497c055f599d5479d6fce481f8b41752f96bb24aa923df346040b22ebaf"
+      }
+     }
+    },
+    "AgentRuntimeName": "text2sql_agent",
+    "AuthorizerConfiguration": {
+     "CustomJWTAuthorizer": {
+      "AllowedClients": [
+       {
+        "Ref": "UserPoolUserPoolClient40176907"
+       }
+      ],
+      "DiscoveryUrl": {
+       "Fn::Join": [
+        "",
+        [
+         "https://cognito-idp.ap-northeast-2.amazonaws.com/",
+         {
+          "Ref": "UserPool6BA7E5F2"
+         },
+         "/.well-known/openid-configuration"
+        ]
+       ]
+      }
+     }
+    },
+    "EnvironmentVariables": {
+     "AWS_REGION": "ap-northeast-2",
+     "AWS_DEFAULT_REGION": "ap-northeast-2",
+     "BEDROCK_MODEL_ID": "global.anthropic.claude-sonnet-4-6",
+     "TOOL_NAME": "text2sql_agent",
+     "DB_ENGINE": "postgresql"
+    },
+    "LifecycleConfiguration": {
+     "IdleRuntimeSessionTimeout": 60,
+     "MaxLifetime": 28800
+    },
+    "NetworkConfiguration": {
+     "NetworkMode": "VPC",
+     "NetworkModeConfig": {
+      "SecurityGroups": [
+       {
+        "Fn::GetAtt": [
+         "RuntimeSecurityGroup228FFEFC",
+         "GroupId"
+        ]
+       }
+      ],
+      "Subnets": [
+       {
+        "Ref": "VpcprivateSubnet1SubnetCEAD3716"
+       },
+       {
+        "Ref": "VpcprivateSubnet2Subnet2DE7549C"
+       }
+      ]
+     }
+    },
+    "ProtocolConfiguration": "HTTP",
+    "RoleArn": {
+     "Fn::GetAtt": [
+      "AgentCoreRoleD989E366",
+      "Arn"
+     ]
+    }
+   },
+   "DependsOn": [
+    "AgentCorePolicyC988FEBD",
+    "AgentCoreRoleDefaultPolicyEB23C10B",
+    "AgentCoreRoleD989E366"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/Text2SqlAgentRuntime/Resource"
+   }
+  },
+  "DbHost9BD33F62": {
+   "Type": "AWS::SSM::Parameter",
+   "Properties": {
+    "Name": "/text2sql_agent/config/db_host",
+    "Type": "String",
+    "Value": {
+     "Fn::GetAtt": [
+      "AuroraCluster23D869C0",
+      "Endpoint.Address"
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/DbHost/Resource"
+   }
+  },
+  "DbPort0EC45BEA": {
+   "Type": "AWS::SSM::Parameter",
+   "Properties": {
+    "Name": "/text2sql_agent/config/db_port",
+    "Type": "String",
+    "Value": {
+     "Fn::GetAtt": [
+      "AuroraCluster23D869C0",
+      "Endpoint.Port"
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/DbPort/Resource"
+   }
+  },
+  "DbNameAA0BD62A": {
+   "Type": "AWS::SSM::Parameter",
+   "Properties": {
+    "Name": "/text2sql_agent/config/db_name",
+    "Type": "String",
+    "Value": "workshop"
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/DbName/Resource"
+   }
+  },
+  "DbSecretArn9A93FF28": {
+   "Type": "AWS::SSM::Parameter",
+   "Properties": {
+    "Name": "/text2sql_agent/config/db_secret_arn",
+    "Type": "String",
+    "Value": {
+     "Ref": "DbSecret685A0FA5"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/DbSecretArn/Resource"
+   }
+  },
+  "RuntimeAgentNameB7BAA158": {
+   "Type": "AWS::SSM::Parameter",
+   "Properties": {
+    "Name": "/text2sql_agent/runtime/agent_name",
+    "Type": "String",
+    "Value": "text2sql_agent"
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/RuntimeAgentName/Resource"
+   }
+  },
+  "RuntimeAgentArnE7DDE6DE": {
+   "Type": "AWS::SSM::Parameter",
+   "Properties": {
+    "Name": "/text2sql_agent/runtime/agent_arn",
+    "Type": "String",
+    "Value": {
+     "Fn::GetAtt": [
+      "Text2SqlAgentRuntime810DC193",
+      "AgentRuntimeArn"
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/RuntimeAgentArn/Resource"
+   }
+  },
+  "CDKMetadata": {
+   "Type": "AWS::CDK::Metadata",
+   "Properties": {
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/91Z3W/bNhD/W8rHgVHbBOiAPM1xk8Kbmxixm4cZQUGTZ4UNRQr8cOIJ+t8HiqQkfyxruwR19xCIPN79eHe84x2d4+z45G1WvXlFHswRZfdHgi+yamoJvcfkwXyugB5n1U1J5xUqyOPgL4NO0S8II0nsB2LhgawTxbiFBDtUcslzp4nlSqLTeYUkKWCDZbYuPWHiFoJThBHlTH8k5r5hqvETEpqviIUdkVuMViW9TFL1LR4u5c1kiMMW0wZjXiGyIlyQBRfcrv9UMu2xKumIxbEHPhOK3sd5QcoAMiqv5Jg4Se/QqdUOMOLl6t1wi50Yw3M5KlfvBoxpMOZKDjVEX0TrDkKLRhHGLttTRKdz9Au6PRgFD0OLEEohgPzoWjkLM7IQ0NE72sAYRXkD0DL7wflo4j+ds3GM5GePzCUR5gB8/t/UOBxNDkSNEIUjaUFLaGMo3HFxNrCW0LsCpMVToE5zu/6glSvnlVc2bSWEehgIceXsQjnJUnIwMFTzcsPy55eKPtgnRhgbydwbf+0EhKvIx0GDlG6lf+MJqdo3focQAWpsgGqwpiCS5KCzatrM5xXKQYL2mdkQplZzmaPTCsEjFY7BxElqXTyc4IZWouH9A9bRASUx5kFpNgaZ27tUznqwMyhK4ctZ8ALSUKgVERMlOPUgDIzVat1KbdW3oCEOnxnROdguCOZVFIr72mZ9R3pbrMaamax6TyxZEAND4YwFPa8QyJz76E+jWJA9dCDcgDaNUyq0dEK005gSX5Tuk2rvHk0KsKCbg7kgBRfJc4bLXMAnA/pa2cbXg7IUnHY5kXbdEGOwJE5YL7fRQJSl0hbYWOVea5MUoBoYSMuJMJsAyfrLDoSBAL/5RCsLNKgRw/nJU+siz8T66sl6BVqAMTfHH8njkJSEctva3l/lcmu1S69VGdsa412+t0uqMXrQ3IJOxx4E0rWwnYffjr5teoqt92e9nQIhRlKYjKSxRFKoMSdFVl0rAfMmv2dqormkvOxA51Udsr+J0ZEUXEK71l4NTy7+GFxjXAHsbO0dWCauAaXKSdvd/K4Ab/6A9q5DpJXogu+nNP4wV1/C2tvQ6AnAgRyqUoSbKb+ys8sumbGpJRb8FWySws8G9IPwX5ZcNt7uXdGmx9R1FQei7fOQv+GoXvhwm6gPAV9jQYoFI1k1JmtIVX5vfaGKQTssSmL5QsC1k5YXqSw3wH0gfOE7roAoPL0rpLpRP7VV+0qtB1bOfmd566l7RyQTsZBipIPK/Tgb91XztJ7wriP6ANvgmzoLledc5hdKF8TTfp9eXfrK0fVDY5WPYQXi5hidoovBbDAOYo0rvtPyf3Bnz+HLeCq9BAS54lpJHybnkur1Tod/3jHE7j05qwe8af5XH8FP4O69gRr0exG/NqmUsqfG5uQzMQasyQb+g81JduboPdgzYmB+i4XKTVaNoyU+2+JwoxP5OuJTXbEG67tub8KvX48YL4ZIrjFVueRWZZXv9idKiXn1ZCcullOey0/lufS/03SPURfFtzZKqDgNrsEopylMm/Z8XrWC0V7ePCWWvI0rQ1W5cantR2o3GAoenm1bwJvv0fTmVAPnn5QVWgr10KQybeSH/TeNZ603NdlUJezZqvBeFYTLXRWir8Oy34s1o4mGJX/chxs4a7wAphW9JzlIS5WGzLdKIRexMYX/mdm/gyfpJTivulfhRmX3XDdEuC5A/hd8oYomzrrGKTZSEm//3eKhM1YV+/hCIxoXtvgmWq04A+1THTfpP7XEX3SYNnyfdWQ0WWL1aFfOls7W+M0REeUdyd68+i3+l+C1/8bjPWrPN7LFI46lcLK2d0q+PsnenmRvj199MZwfxQs5cf4NuQQiT4QYAAA="
+   },
+   "Metadata": {
+    "aws:cdk:path": "AgentCoreWorkshopText2SqlAgent/CDKMetadata/Default"
+   }
+  }
+ },
+ "Outputs": {
+  "RuntimeArn": {
+   "Value": {
+    "Fn::GetAtt": [
+     "Text2SqlAgentRuntime810DC193",
+     "AgentRuntimeArn"
+    ]
+   }
+  },
+  "RuntimeId": {
+   "Value": {
+    "Fn::GetAtt": [
+     "Text2SqlAgentRuntime810DC193",
+     "AgentRuntimeId"
+    ]
+   }
+  },
+  "UserPoolId": {
+   "Value": {
+    "Ref": "UserPool6BA7E5F2"
+   }
+  },
+  "AuroraEndpoint": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AuroraCluster23D869C0",
+     "Endpoint.Address"
+    ]
+   }
+  },
+  "DatabaseName": {
+   "Value": "workshop"
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}
